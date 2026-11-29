@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title data-en="AI Code Terminal Chat: a chat window for the Claude Code CLI">AI Code Terminal Chat — 터미널 Claude Code를 채팅 창으로</title>
+<title data-en="AI Terminal Chat: a chat window for the Claude Code CLI">AI Terminal Chat — 터미널 Claude Code를 채팅 창으로</title>
 <script src="/i18n.js"></script>
-<meta name="description" content="터미널용 Claude Code를 채팅 화면으로 쓰는 개발자용 맥 앱. 대화마다 드는 기본 토큰이 적고, 폴더별 대화·허락 카드·알림을 지원. 무료, 오픈 소스." data-en-content="A Mac app for developers that puts the Claude Code CLI in a chat window. Fewer base tokens per message, per-folder chats, permission cards and notifications. Free and open source.">
+<meta name="description" content="터미널용 Claude Code를 채팅 화면으로 쓰는 개발자용 맥 앱. 대화마다 드는 기본 토큰이 적고, 폴더별 대화·허락 카드·알림을 지원. 무료, 소스 공개." data-en-content="A Mac app for developers that puts the Claude Code CLI in a chat window. Fewer base tokens per message, per-folder chats, permission cards and notifications. Free, source available.">
 <meta name="theme-color" content="#1c1b19">
 <meta property="og:type" content="website">
-<meta property="og:title" content="AI Code Terminal Chat — 터미널 Claude Code를 채팅 창으로">
+<meta property="og:title" content="AI Terminal Chat — 터미널 Claude Code를 채팅 창으로">
 <meta property="og:description" content="터미널용 Claude Code를 채팅 화면으로 쓰는 개발자용 맥 앱">
 <meta property="og:image" content="https://nadogaebal.com/assets/aichat/icon.png">
 <meta property="og:url" content="https://nadogaebal.com/aichat/">
@@ -73,14 +73,14 @@
   </nav>
 
   <header class="hero">
-    <img src="/assets/aichat/icon.png" alt="AI Code Terminal Chat 앱 아이콘" data-en-alt="AI Code Terminal Chat app icon" width="120" height="120">
+    <img src="/assets/aichat/icon.png" alt="AI Terminal Chat 앱 아이콘" data-en-alt="AI Terminal Chat app icon" width="120" height="120">
     <h1 lang="ko">터미널 <em>Claude Code</em>를<br>채팅 창으로</h1>
     <h1 lang="en">The <em>Claude Code</em> CLI,<br>in a chat window</h1>
     <p lang="ko">터미널의 <code>claude</code>를 그대로 쓰면서, 화면은 익숙한 채팅 창이에요. 쓸데없이 붙는 도구와 안내를 덜어 대화마다 드는 토큰이 적어요.</p>
     <p lang="en">It runs your own <code>claude</code> CLI behind a familiar chat window, and trims unneeded tools and instructions so every message costs fewer tokens.</p>
-    <div class="platforms"><span lang="ko">맥 전용 · 개발자용 · macOS 13 이상 · 무료, 오픈 소스(MIT)</span><span lang="en">Mac only · For developers · macOS 13 or later · Free and open source (MIT)</span></div>
+    <div class="platforms"><span lang="ko">맥 전용 · 개발자용 · macOS 13 이상 · 무료, 소스 공개(All rights reserved)</span><span lang="en">Mac only · For developers · macOS 13 or later · Free, source available (All rights reserved)</span></div>
     <div class="stores">
-      <a class="btn primary" href="https://github.com/rkd-xowns/ai-code-terminal-chat/releases/latest/download/AI-Code-Terminal-Chat.zip"><span lang="ko">맥용 내려받기</span><span lang="en">Download for Mac</span></a>
+      <a class="btn primary" href="https://github.com/rkd-xowns/ai-code-terminal-chat/releases/latest/download/AI-Terminal-Chat.zip"><span lang="ko">맥용 내려받기</span><span lang="en">Download for Mac</span></a>
       <a class="btn" href="https://github.com/rkd-xowns/ai-code-terminal-chat">GitHub</a>
     </div>
   </header>
@@ -131,15 +131,13 @@
   <h2><span lang="ko">설치 방법</span><span lang="en">How to install</span></h2>
   <div class="card">
     <ol lang="ko">
-      <li>위 <b>맥용 내려받기</b>로 받은 zip을 열고, <code>AI Code Terminal Chat.app</code>을 <b>응용 프로그램</b> 폴더로 옮겨요.</li>
-      <li>처음 열 때 경고가 나오면 <b>시스템 설정 → 개인정보 보호 및 보안</b>에서 <b>그래도 열기</b>를 눌러요. <span class="muted">(Apple 공증을 받지 않은 무료 앱이라 그래요.)</span></li>
-      <li>메뉴 <b>AI Code Terminal Chat → 작업 폴더 바꾸기…</b>(⌘,)에서 프로젝트들이 들어 있는 폴더를 골라요.</li>
+      <li>위 <b>맥용 내려받기</b>로 받은 zip을 열고, <code>AI Terminal Chat.app</code>을 <b>응용 프로그램</b> 폴더로 옮겨요.</li>
+      <li>메뉴 <b>AI Terminal Chat → 작업 폴더 바꾸기…</b>(⌘,)에서 프로젝트들이 들어 있는 폴더를 골라요.</li>
       <li>허락 방식은 처음엔 <b>물어보고 함</b>이에요. 익숙해지면 '알아서 함'으로 바꿀 수 있어요.</li>
     </ol>
     <ol lang="en">
-      <li>Open the zip from <b>Download for Mac</b> above and move <code>AI Code Terminal Chat.app</code> to your <b>Applications</b> folder.</li>
-      <li>If macOS warns you on first launch, go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. <span class="muted">(It's a free app that isn't notarized by Apple.)</span></li>
-      <li>Choose the folder that holds your projects from <b>AI Code Terminal Chat → 작업 폴더 바꾸기…</b> (Choose Work Folder, ⌘,).</li>
+      <li>Open the zip from <b>Download for Mac</b> above and move <code>AI Terminal Chat.app</code> to your <b>Applications</b> folder.</li>
+      <li>Choose the folder that holds your projects from <b>AI Terminal Chat → 작업 폴더 바꾸기…</b> (Choose Work Folder, ⌘,).</li>
       <li>The permission mode starts as <b>물어보고 함</b> (ask first). You can switch to auto later.</li>
     </ol>
     <p class="muted" style="margin-top:14px"><span lang="ko">앱 화면 글자는 한국어예요. Anthropic과 관계없는 개인 프로젝트예요.</span><span lang="en">The app's interface is in Korean. A personal project, not affiliated with Anthropic.</span></p>
