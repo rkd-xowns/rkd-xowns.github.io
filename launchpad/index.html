@@ -41,6 +41,8 @@
          font-weight:700; font-size:15px; border:1px solid var(--line); background:var(--card); }
   .btn.primary { background:var(--fg); color:#000; border-color:var(--fg); }
 
+  .shots { display:grid; gap:14px; margin-top:40px; }
+  .shots img { width:100%; height:auto; display:block; border-radius:18px; border:1px solid var(--line); }
   h2 { font-size:26px; margin:64px 0 18px; letter-spacing:-.01em; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px; }
@@ -75,6 +77,10 @@
       <a class="btn primary" href="https://github.com/rkd-xowns/launchpad/releases/latest/download/Launchpad.zip"><span lang="ko">맥용 내려받기</span><span lang="en">Download for Mac</span></a>
       <a class="btn" href="https://github.com/rkd-xowns/launchpad">GitHub</a>
     </div>
+    <div class="shots">
+      <img src="/assets/launchpad/grid.jpg" width="1600" height="1039" alt="앱 격자와 폴더" data-en-alt="App grid with folders">
+      <img src="/assets/launchpad/folder.jpg" width="1600" height="1039" alt="폴더를 연 모습, 아래에 쪽 점" data-en-alt="An open folder with page dots">
+    </div>
   </header>
 
   <h2><span lang="ko">무엇을 할 수 있나요</span><span lang="en">What it does</span></h2>
@@ -83,14 +89,14 @@
       <p lang="ko">7×5 격자에 모든 앱. 두 손가락으로 쓸거나 화살표로 쪽을 넘겨요.</p>
       <p lang="en">All your apps in a 7×5 grid. Swipe with two fingers or use the arrow keys to turn pages.</p></div>
     <div class="card"><h3><span lang="ko">네 손가락 오므리기</span><span lang="en">Four-finger pinch</span></h3>
-      <p lang="ko">오므리면 열리고 벌리면 닫혀요. F4 키나 Dock 아이콘으로도 열 수 있어요. 시스템 설정 → 트랙패드 → 추가 제스처에서 macOS 기본 앱 보기 제스처는 꺼 주세요.</p>
-      <p lang="en">Pinch to open, spread to close. F4 or the Dock icon work too. Turn off the built-in apps pinch gesture in System Settings → Trackpad → More Gestures.</p></div>
+      <p lang="ko">오므리면 열리고 벌리면 닫혀요. F4 키나 Dock 아이콘으로도 열 수 있어요. 시스템 설정 → 트랙패드 → 추가 제스처에서 macOS 기본 <b>앱</b> 제스처("앱은 손가락 오므리기, 데스크탑은 손가락 펼치기")는 꺼 주세요.</p>
+      <p lang="en">Pinch to open, spread to close. F4 or the Dock icon work too. Turn off the built-in <b>Apps</b> gesture ("Pinch for Apps, Spread for Desktop") in System Settings → Trackpad → More Gestures.</p></div>
     <div class="card"><h3><span lang="ko">폴더 자동 정리</span><span lang="en">Auto-organize folders</span></h3>
       <p lang="ko">버튼 한 번에 생산성·유틸리티·개발자 도구처럼 분류별 폴더로 묶어요.</p>
       <p lang="en">One click groups your apps into folders by category, like Productivity, Utilities and Developer Tools.</p></div>
     <div class="card"><h3><span lang="ko">끌어서 정리</span><span lang="en">Drag to arrange</span></h3>
-      <p lang="ko">앱을 다른 앱 위에 놓으면 폴더가 생기고, 길게 누르면 흔들기 모드가 돼요.</p>
-      <p lang="en">Drop an app on another to make a folder. Long-press to enter jiggle mode.</p></div>
+      <p lang="ko">앱을 다른 앱 위에 놓으면 폴더가 생기고, 길게 누르면 흔들기 모드가 돼요. 앱이 많은 폴더는 쪽을 넘겨서 봐요.</p>
+      <p lang="en">Drop an app on another to make a folder. Long-press to enter jiggle mode. Big folders turn pages too.</p></div>
     <div class="card"><h3><span lang="ko">빠른 검색</span><span lang="en">Quick search</span></h3>
       <p lang="ko">바로 글자를 치면 폴더 안 앱까지 찾아요. Enter로 열기.</p>
       <p lang="en">Just start typing to find apps, even inside folders. Press Enter to open.</p></div>
@@ -103,12 +109,12 @@
   <div class="card">
     <ol lang="ko">
       <li>위 <b>맥용 내려받기</b>로 받은 <code>Launchpad.zip</code>을 열고, <code>Launchpad.app</code>을 <b>응용 프로그램</b> 폴더로 옮겨요.</li>
-      <li>처음 열 때 경고가 나오면 <b>시스템 설정 → 개인정보 보호 및 보안</b>에서 <b>그래도 열기</b>를 눌러요. <span class="muted">(Apple 공증을 받지 않은 무료 앱이라 그래요.)</span></li>
+      <li>Apple 공증을 받은 앱이라 바로 열려요. 처음 "인터넷에서 받은 앱" 확인 창이 나오면 <b>열기</b>를 눌러요.</li>
       <li>한 번 켜 두면 맥을 켤 때마다 뒤에서 기다려요. 끄려면 시스템 설정 → 일반 → 로그인 항목에서 꺼요.</li>
     </ol>
     <ol lang="en">
       <li>Open <code>Launchpad.zip</code> from <b>Download for Mac</b> above and move <code>Launchpad.app</code> to your <b>Applications</b> folder.</li>
-      <li>If macOS warns you on first launch, go to <b>System Settings → Privacy &amp; Security</b> and click <b>Open Anyway</b>. <span class="muted">(It's a free app that isn't notarized by Apple.)</span></li>
+      <li>The app is notarized by Apple, so it opens right away. If macOS asks to confirm an app downloaded from the internet, click <b>Open</b>.</li>
       <li>Once opened, it waits in the background every time you start your Mac. To stop that, turn it off in System Settings → General → Login Items.</li>
     </ol>
     <p class="muted" style="margin-top:14px"><span lang="ko">앱 화면 글자는 한국어예요.</span><span lang="en">The app's interface is in Korean.</span></p>
