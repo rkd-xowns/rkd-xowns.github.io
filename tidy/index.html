@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="Tidy: memory and storage cleanup for Mac">깨끄치 — 램과 저장공간 정리</title>
+<script src="/i18n.js"></script>
+<meta name="description" content="메뉴 막대에서 램과 저장공간을 보고 큰 캐시를 휴지통으로 옮겨 정리하는 맥용 무료 앱." data-en-content="A free Mac menu bar app to check memory and storage and move big caches to the Trash.">
+<meta name="theme-color" content="#14183e">
+<meta property="og:type" content="website">
+<meta property="og:title" content="깨끄치 — 램과 저장공간 정리">
+<meta property="og:description" content="메뉴 막대에서 램과 저장공간을 보고 큰 캐시를 휴지통으로 옮겨 정리하는 맥용 무료 앱.">
+<meta property="og:image" content="https://nadogaebal.com/assets/tidy/icon.png">
+<meta property="og:url" content="https://nadogaebal.com/tidy/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/assets/tidy/icon.png">
+<link rel="apple-touch-icon" href="/assets/tidy/icon.png">
+<style>
+  :root { --bg:#0b0d22; --fg:#f5f5f7; --muted:#a3a6c2; --card:#15183a; --line:#262a55; --accent:#7a9bff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+         -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .glow { position:absolute; inset:0 0 auto 0; height:720px; pointer-events:none;
+          background:radial-gradient(60% 70% at 50% 0%, rgba(90,80,220,.5), transparent 70%); }
+  .wrap { position:relative; max-width:960px; margin:0 auto; padding:24px 16px 80px; }
+  nav { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted); }
+  nav a { text-decoration:none; }
+  nav a:hover { color:var(--fg); }
+  nav .right { display:flex; gap:16px; }
+
+  .hero { text-align:center; padding:56px 0 32px; }
+  .hero img { width:120px; height:120px; filter:drop-shadow(0 12px 30px rgba(90,80,220,.5)); }
+  .hero h1 { font-size:clamp(36px, 8vw, 58px); line-height:1.15; margin:18px 0 12px; letter-spacing:-.02em; font-weight:900; }
+  .hero h1 em { font-style:normal; color:var(--accent); }
+  .hero p { color:var(--muted); font-size:18px; margin:0 auto; max-width:32em; }
+  .platforms { margin-top:14px; font-size:14px; color:var(--muted); }
+  .stores { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:28px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:999px; text-decoration:none;
+         font-weight:700; font-size:15px; border:1px solid var(--line); background:var(--card); }
+  .btn.primary { background:var(--fg); color:#000; border-color:var(--fg); }
+
+  h2 { font-size:26px; margin:64px 0 18px; letter-spacing:-.01em; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px; }
+  .card h3 { margin:0 0 6px; font-size:19px; }
+  .card p { margin:0; color:var(--muted); }
+  ol, ul { margin:0; padding-left:22px; }
+  li { margin:8px 0; }
+  li span, .card li { color:var(--fg); }
+  .muted { color:var(--muted); }
+
+  footer { margin-top:64px; padding-top:24px; border-top:1px solid var(--line); color:var(--muted); font-size:14px;
+           display:flex; flex-wrap:wrap; gap:8px 18px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <nav>
+    <a href="/">← nadogaebal</a>
+    <span class="right"><a class="lang-toggle"></a><a href="mailto:support@nadogaebal.com"><span lang="ko">문의</span><span lang="en">Contact</span></a></span>
+  </nav>
+
+  <header class="hero">
+    <img src="/assets/tidy/icon.png" alt="깨끄치 앱 아이콘" data-en-alt="Tidy app icon" width="120" height="120">
+    <h1 lang="ko">맥을 <em>깨끗하게</em>, 안전하게</h1>
+    <h1 lang="en">A <em>tidier</em> Mac, safely</h1>
+    <p lang="ko">램이 모자란지 한눈에 보고, 큰 캐시와 찌꺼기를 지우지 않고 휴지통으로 옮겨요. 마음이 바뀌면 되돌려요.</p>
+    <p lang="en">See at a glance whether memory is tight, and move big caches to the Trash instead of deleting them. Changed your mind? Put them back.</p>
+    <div class="platforms"><span lang="ko">맥북·맥 전용 · macOS 14 이상 · Apple 실리콘(M1 이후) · 무료</span><span lang="en">For MacBook and Mac · macOS 14 or later · Apple silicon (M1 or later) · Free</span></div>
+    <div class="stores">
+      <a class="btn primary" href="https://github.com/rkd-xowns/tidy/releases/latest/download/Tidy.zip"><span lang="ko">맥용 내려받기</span><span lang="en">Download for Mac</span></a>
+      <a class="btn" href="https://github.com/rkd-xowns/tidy">GitHub</a>
+    </div>
+  </header>
+
+  <h2><span lang="ko">무엇을 할 수 있나요</span><span lang="en">What it does</span></h2>
+  <div class="grid">
+    <div class="card"><h3><span lang="ko">램 보기</span><span lang="en">Memory</span></h3>
+      <p lang="ko">사용량과 모자란 정도, 램을 많이 쓰는 앱을 보여 줘요. 앱 옆 버튼으로 일반 종료해요. 저장 안 한 문서가 있으면 그 앱이 먼저 물어봐요.</p>
+      <p lang="en">Shows usage, pressure and the apps using the most. Quit an app from the list; it still asks about unsaved documents.</p></div>
+    <div class="card"><h3><span lang="ko">저장공간 정리</span><span lang="en">Storage cleanup</span></h3>
+      <p lang="ko">큰 앱 캐시, Xcode 찌꺼기, 다운로드의 큰 파일을 찾아 크기 순으로 보여 줘요.</p>
+      <p lang="en">Finds large app caches, Xcode leftovers and big downloads, sorted by size.</p></div>
+    <div class="card"><h3><span lang="ko">지우지 않고 휴지통으로</span><span lang="en">Trash, not delete</span></h3>
+      <p lang="ko">바로 지우지 않고 휴지통으로 옮겨요. com.apple.* 시스템 캐시는 건드리지 않고, 다운로드 파일은 기본으로 체크하지 않아요.</p>
+      <p lang="en">Items go to the Trash, not away. System caches (com.apple.*) are left alone and Downloads items are unchecked by default.</p></div>
+    <div class="card"><h3><span lang="ko">되돌리기</span><span lang="en">Put back</span></h3>
+      <p lang="ko">깨끄치가 옮긴 항목은 되돌리기 화면에서 원래 자리로 돌려놓아요. 휴지통을 비운 뒤에는 앱이 살릴 수 없어요.</p>
+      <p lang="en">Anything Tidy moved can be put back where it was. Once you empty the Trash, no app can recover it.</p></div>
+    <div class="card"><h3><span lang="ko">조용하게</span><span lang="en">Quiet</span></h3>
+      <p lang="ko">램은 창이 열려 있을 때만 3초마다 읽어요. 창을 닫으면 CPU를 쓰지 않아요.</p>
+      <p lang="en">Memory is read every 3 seconds only while the window is open. Closed, it uses no CPU.</p></div>
+    <div class="card"><h3><span lang="ko">내 맥 안에서</span><span lang="en">Local only</span></h3>
+      <p lang="ko">인터넷을 쓰지 않고 아무 정보도 보내지 않아요.</p>
+      <p lang="en">It never goes online and sends no data.</p></div>
+  </div>
+
+  <h2><span lang="ko">설치 방법</span><span lang="en">How to install</span></h2>
+  <div class="card">
+    <ol lang="ko">
+      <li>위 <b>맥용 내려받기</b>로 받은 <code>Tidy.zip</code>을 열고, <code>Tidy.app</code>을 <b>응용 프로그램</b> 폴더로 옮겨요.</li>
+      <li>Apple 공증을 받은 앱이라 바로 열려요. 처음 "인터넷에서 받은 앱" 확인 창이 나오면 <b>열기</b>를 눌러요.</li>
+    </ol>
+    <ol lang="en">
+      <li>Open <code>Tidy.zip</code> from <b>Download for Mac</b> above and move <code>Tidy.app</code> to your <b>Applications</b> folder.</li>
+      <li>The app is notarized by Apple, so it opens right away. If macOS asks to confirm an app downloaded from the internet, click <b>Open</b>.</li>
+    </ol>
+    <p class="muted" style="margin-top:14px"><span lang="ko">내 계정의 프로세스만 읽어요. 앱별 램은 도우미 프로세스를 합친 값이라 활동 상태 보기와 조금 다를 수 있어요. 열려 있는 앱의 캐시는 그 앱을 끄고 지우는 게 안전해요.</span><span lang="en">It reads only your own account's processes. Per-app memory adds up helper processes, so it can differ slightly from Activity Monitor. Quit an app before clearing its cache.</span></p>
+  </div>
+
+  <footer>
+    <span>© 2026 nadogaebal</span>
+    <a href="https://github.com/rkd-xowns/tidy">GitHub</a>
+    <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a>
+  </footer>
+</div>
+</body>
+</html>
