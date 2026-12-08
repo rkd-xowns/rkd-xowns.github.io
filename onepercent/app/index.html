@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="1% web: change the battery in your screenshot">1% 웹 — 스크린샷 배터리 바꾸기</title>
+<link rel="canonical" href="https://nadogaebal.com/onepercent/app/">
+<script src="/i18n.js"></script>
+<meta name="description" content="아이폰 스크린샷 속 배터리를 1%로. 사진은 서버로 보내지 않고 이 기기 안에서만 바꿈." data-en-content="Turn the battery in your iPhone screenshot to 1%. Your photo never leaves this device.">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="/assets/onepercent/icon.png">
+<link rel="apple-touch-icon" href="/assets/onepercent/icon.png">
+<style>
+  :root {
+    --bg:#0b0b0c; --s1:#161618; --s2:#202023; --s3:#2c2c30;
+    --line:rgba(245,245,247,.08);
+    --fg:#f5f5f7; --fg2:#a1a1a8; --fg3:#6b6b73;
+    --red:#ff453a; --yellow:#ffd60a; --green:#30d158;
+    --ease:cubic-bezier(.2,.8,.2,1);
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+         -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums; }
+  button, input { font:inherit; color:inherit; }
+  .wrap { max-width:480px; margin:0 auto; padding:16px 20px calc(40px + env(safe-area-inset-bottom));
+          min-height:100svh; display:flex; flex-direction:column; }
+
+  nav { display:flex; justify-content:space-between; align-items:center; height:40px; font-size:15px; }
+  nav a { color:var(--fg2); text-decoration:none; transition:color .15s var(--ease); }
+  nav a:hover { color:var(--fg); }
+  .brand { display:flex; align-items:center; gap:8px; color:var(--fg) !important; font-weight:600; }
+
+  /* 배터리 아이콘: 이 사이트의 표시 */
+  .bat { display:inline-flex; align-items:center; gap:2px; }
+  .bat i { display:block; position:relative; width:22px; height:11px; border-radius:3.5px; border:1px solid rgba(245,245,247,.45); padding:1px; }
+  .bat i::after { content:""; display:block; height:100%; width:var(--lv,8%); min-width:2px; border-radius:1.5px; background:var(--red); }
+  .bat b { width:1.5px; height:4px; border-radius:0 1px 1px 0; background:rgba(245,245,247,.45); }
+
+  /* 첫 화면: 크게 그린 상태바 */
+  .main { flex:1; display:flex; flex-direction:column; justify-content:center; padding:24px 0; }
+  body.editing .main { flex:none; padding:0; }
+  .bar { position:relative; overflow:hidden; border-radius:24px; background:#000; border:1px solid var(--line);
+         height:128px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; }
+  .bar .time { font-size:34px; font-weight:600; letter-spacing:-.02em; }
+  .bar .island { position:absolute; left:50%; top:50%; width:80px; height:26px; border-radius:13px; background:#1a1a1c; transform:translate(-50%,-50%); }
+  .bar .icons { display:flex; align-items:center; gap:8px; }
+  .sig { display:flex; align-items:flex-end; gap:2px; height:16px; }
+  .sig span { width:4px; border-radius:1px; background:var(--fg); }
+  .big { display:flex; align-items:center; gap:3px; }
+  .big .body { position:relative; width:52px; height:24px; border-radius:7px; background:rgba(245,245,247,.3); overflow:hidden; }
+  .big .fill { position:absolute; inset:0 auto 0 0; width:100%; background:var(--fg); }
+  .big .num { position:absolute; inset:0; display:grid; place-items:center; font-size:16px; font-weight:600; color:#000; letter-spacing:-.02em; }
+  .big .nub { width:3px; height:8px; border-radius:0 2px 2px 0; background:rgba(245,245,247,.3); }
+  .big.low .fill { background:var(--red); }
+  .big.low .num { color:var(--fg); }
+
+  h1 { font-size:32px; line-height:1.2; font-weight:600; letter-spacing:-.02em; margin:40px 0 12px; }
+  h1 em { font-style:normal; color:var(--red); }
+  .sub { color:var(--fg2); margin:0 0 32px; font-size:16px; }
+
+  .pick { display:flex; align-items:center; justify-content:center; gap:8px; height:56px; border-radius:16px;
+          background:var(--fg); color:#000; font-weight:600; font-size:17px; cursor:pointer;
+          transition:transform .1s var(--ease), background-color .15s var(--ease); }
+  .pick:active { transform:scale(.98); }
+  .pick svg { width:20px; height:20px; }
+  body.editing .hero, body.editing .sub, body.editing h1 { display:none; }
+  body.editing .pick { height:44px; background:var(--s1); color:var(--fg2); font-size:15px; font-weight:500; border:1px solid var(--line); margin-top:16px; }
+  body.editing .pick:hover { color:var(--fg); }
+  body.editing .pick svg { width:18px; height:18px; }
+
+  /* 편집 화면 */
+  #editor[hidden] { display:none; }
+  #editor { animation:rise .3s var(--ease); }
+  @keyframes rise { from { opacity:0; transform:translateY(8px); } }
+  .preview { position:relative; margin:16px 0 0; border-radius:20px; overflow:hidden; background:var(--s1); border:1px solid var(--line); }
+  .preview canvas#out { display:block; max-width:100%; max-height:56svh; width:auto; height:auto; margin:0 auto; }
+  .zoom { position:absolute; left:12px; right:12px; bottom:12px; border-radius:12px; overflow:hidden;
+          border:1px solid rgba(245,245,247,.16); box-shadow:0 8px 24px rgba(0,0,0,.5); background:#000; }
+  .zoom canvas { display:block; width:100%; height:auto; }
+  .zoom span { position:absolute; left:8px; top:6px; font-size:11px; color:rgba(255,255,255,.75); background:rgba(0,0,0,.5); padding:0 6px; border-radius:4px; }
+  .msg { display:flex; gap:8px; align-items:flex-start; font-size:14px; color:var(--fg2); margin:12px 4px 0; }
+  .msg::before { content:""; flex:none; width:8px; height:8px; margin-top:7px; border-radius:4px; background:var(--yellow); }
+  .msg[hidden] { display:none; }
+
+  .group { margin-top:24px; }
+  .label { display:block; font-size:13px; color:var(--fg3); margin:0 4px 8px; }
+  .seg { display:flex; gap:4px; padding:4px; border-radius:14px; background:var(--s1); border:1px solid var(--line); }
+  .seg button, .seg input { flex:1; min-width:0; height:40px; border:0; border-radius:10px; background:transparent;
+          color:var(--fg2); font-weight:500; cursor:pointer; transition:background-color .15s var(--ease), color .15s var(--ease); }
+  .seg button:hover { color:var(--fg); }
+  .seg [aria-pressed=true] { background:var(--s3); color:var(--fg); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+  .seg input { text-align:center; -moz-appearance:textfield; }
+  .seg input::placeholder { color:var(--fg3); }
+  .seg input:focus { outline:none; background:var(--s2); color:var(--fg); }
+  .seg input::-webkit-inner-spin-button { -webkit-appearance:none; }
+
+  .list { border-radius:14px; background:var(--s1); border:1px solid var(--line); overflow:hidden; }
+  .sw { display:flex; width:100%; align-items:center; justify-content:space-between; height:52px; padding:0 16px;
+        border:0; background:transparent; font-size:16px; cursor:pointer; text-align:left; }
+  .sw + .sw { box-shadow:inset 0 1px 0 var(--line); }
+  .sw .k { width:48px; height:28px; border-radius:14px; background:var(--s3); position:relative; flex:none; transition:background-color .2s var(--ease); }
+  .sw .k::after { content:""; position:absolute; left:2px; top:2px; width:24px; height:24px; border-radius:12px; background:#fff;
+                  box-shadow:0 2px 4px rgba(0,0,0,.3); transition:transform .2s var(--ease); }
+  .sw[aria-pressed=true] .k { background:var(--green); }
+  #low[aria-pressed=true] .k { background:var(--yellow); }
+  .sw[aria-pressed=true] .k::after { transform:translateX(20px); }
+
+  .save { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:56px; margin-top:32px; border:0; border-radius:16px;
+          background:var(--red); color:#fff; font-weight:600; font-size:17px; cursor:pointer; transition:transform .1s var(--ease), filter .15s var(--ease); }
+  .save:hover { filter:brightness(1.08); }
+  .save:active { transform:scale(.98); }
+  .save svg { width:20px; height:20px; }
+
+  :focus-visible { outline:2px solid var(--fg2); outline-offset:2px; }
+  .note { margin-top:auto; padding-top:32px; font-size:13px; color:var(--fg3); }
+  .note a { color:var(--fg2); }
+  @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="/onepercent/"><span class="bat" aria-hidden="true"><i></i><b></b></span>1%</a>
+    <a class="lang-toggle" href="?lang=en">English</a>
+  </nav>
+
+  <div class="main">
+  <section class="hero" aria-hidden="true">
+    <div class="bar">
+      <span class="time">9:41</span>
+      <span class="island"></span>
+      <span class="icons">
+        <span class="sig"><span style="height:5px"></span><span style="height:8px"></span><span style="height:12px"></span><span style="height:16px"></span></span>
+        <span class="big" id="big"><span class="body"><span class="fill" id="fill"></span><span class="num" id="num">100</span></span><span class="nub"></span></span>
+      </span>
+    </div>
+  </section>
+
+  <h1><span lang="ko">스크린샷 배터리를<br><em>1%</em>로</span><span lang="en">Your screenshot,<br>at <em>1%</em></span></h1>
+  <p class="sub"><span lang="ko">아이폰 스크린샷을 고르면 배터리를 찾아 바꿔 줘요. 사진은 서버로 보내지 않고 이 기기 안에서만 처리해요.</span><span lang="en">Pick an iPhone screenshot and we change the battery. Your photo is processed only on this device and never uploaded.</span></p>
+
+  <label class="pick"><input id="file" type="file" accept="image/*" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+    <span class="pick-t"><span lang="ko">스크린샷 고르기</span><span lang="en">Choose a screenshot</span></span>
+  </label>
+  </div>
+
+  <div id="editor" hidden>
+    <div class="preview">
+      <canvas id="out"></canvas>
+      <div class="zoom"><canvas id="zoom"></canvas><span lang="ko">확대</span><span lang="en">Zoom</span></div>
+    </div>
+    <p class="msg" id="msg" hidden><span lang="ko">배터리를 자동으로 못 찾아서 기본 위치에 그렸어요</span><span lang="en">Couldn't find the battery, so it's drawn at the default spot</span></p>
+
+    <div class="group">
+      <span class="label"><span lang="ko">배터리</span><span lang="en">Battery</span></span>
+      <div class="seg" id="levels">
+        <button data-level="1">1%</button><button data-level="2">2%</button>
+        <button data-level="5">5%</button><button data-level="10">10%</button>
+        <input id="custom" type="number" min="1" max="100" inputmode="numeric" placeholder="1–100" aria-label="custom level">
+      </div>
+    </div>
+
+    <div class="group list">
+      <button class="sw" id="pct" aria-pressed="true"><span><span lang="ko">퍼센트 표시</span><span lang="en">Percentage</span></span><span class="k"></span></button>
+      <button class="sw" id="low" aria-pressed="false"><span><span lang="ko">저전력 모드</span><span lang="en">Low Power</span></span><span class="k"></span></button>
+    </div>
+
+    <div class="group">
+      <span class="label"><span lang="ko">아이콘 색</span><span lang="en">Icon color</span></span>
+      <div class="seg" id="colors">
+        <button data-color="auto"><span lang="ko">자동</span><span lang="en">Auto</span></button>
+        <button data-color="white"><span lang="ko">흰색</span><span lang="en">White</span></button>
+        <button data-color="black"><span lang="ko">검정</span><span lang="en">Black</span></button>
+      </div>
+    </div>
+
+    <button class="save" id="save">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      <span lang="ko">저장하기</span><span lang="en">Save</span>
+    </button>
+  </div>
+
+  <p class="note"><span lang="ko">지금은 아이폰 스크린샷만 돼요. 문의 <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span><span lang="en">iPhone screenshots only for now. Contact <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span></p>
+</div>
+<script src="battery.js"></script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const canvas = $('#out'), zoom = $('#zoom');
+  const opt = { level: 1, showPercent: true, lowPower: false, colorMode: 'auto', layout: 'faceID' };
+  let src = null, img = null, box = null, name = 'IMG.png';
+
+  // 첫 화면: 배터리가 100에서 1로 줄어드는 모습을 한 번 보여 준다
+  (function drain() {
+    const fill = $('#fill'), num = $('#num'), big = $('#big');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const t0 = performance.now() + 500, dur = 1600;
+    function step(t) {
+      const p = still ? 1 : Math.min(Math.max((t - t0) / dur, 0), 1);
+      const v = Math.max(1, Math.round(100 - 99 * (1 - Math.pow(1 - p, 3))));
+      num.textContent = v; fill.style.width = Math.max(v, 4) + '%';
+      big.classList.toggle('low', v <= 20);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  })();
+
+  // 상태바 오른쪽(배터리 둘레)만 잘라 크게 보여 준다
+  function drawZoom() {
+    const h = box.height, x1 = Math.min(canvas.width, box.right + h * 1.2);
+    const sw = Math.min(h * 8.5, x1), sh = h * 3.2, sx = x1 - sw, sy = Math.max(0, box.centerY - sh / 2);
+    zoom.width = Math.round(sw); zoom.height = Math.round(sh);
+    zoom.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, zoom.width, zoom.height);
+  }
+
+  function draw() {
+    if (!src) return;
+    OnePercent.render(canvas, src, img, box, opt);
+    drawZoom();
+    document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', $('#custom').value === '' && +b.dataset.level === opt.level));
+    document.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === opt.colorMode));
+    $('#pct').setAttribute('aria-pressed', opt.showPercent);
+    $('#low').setAttribute('aria-pressed', opt.lowPower);
+  }
+
+  $('#file').addEventListener('change', async e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try { src = await createImageBitmap(f); } catch (err) { alert('이미지를 열 수 없어요 / Cannot open image'); return; }
+    const c = document.createElement('canvas');
+    c.width = src.width; c.height = src.height;
+    const cx = c.getContext('2d', { willReadFrequently: true });
+    cx.drawImage(src, 0, 0);
+    img = cx.getImageData(0, 0, c.width, c.height);
+    const found = OnePercent.detect(img);
+    const r = found || OnePercent.defaultBox(img.width, img.height);
+    box = r.box; opt.layout = r.layout;
+    $('#msg').hidden = !!found;
+    name = f.name.replace(/\.[^.]+$/, '') + '.png';
+    document.body.classList.add('editing');
+    $('.pick-t').innerHTML = '<span lang="ko">다른 스크린샷 고르기</span><span lang="en">Choose another</span>';
+    $('#editor').hidden = false;
+    draw();
+    e.target.value = '';
+  });
+
+  document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { opt.level = +b.dataset.level; $('#custom').value = ''; draw(); });
+  $('#custom').addEventListener('input', e => {
+    const v = Math.round(+e.target.value);
+    if (v >= 1 && v <= 100) { opt.level = v; draw(); }
+  });
+  document.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { opt.colorMode = b.dataset.color; draw(); });
+  $('#pct').onclick = () => { opt.showPercent = !opt.showPercent; draw(); };
+  $('#low').onclick = () => { opt.lowPower = !opt.lowPower; draw(); };
+
+  // 아이폰은 공유 시트의 "이미지 저장"으로 사진 앱에 바로 넣고, 안 되면 파일로 내려받는다
+  $('#save').onclick = () => canvas.toBlob(async blob => {
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }, 'image/png');
+})();
+</script>
+</body>
+</html>

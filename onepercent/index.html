@@ -44,6 +44,7 @@
   .store { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:999px;
            background:var(--card); border:1px solid var(--line); font-weight:700; font-size:15px; color:var(--muted); }
   .store small { font-weight:600; color:var(--yellow); }
+  a.store { background:var(--red); border-color:var(--red); color:#fff; text-decoration:none; }
 
   .shots { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:28px 16px 12px; margin:0 -16px;
            scrollbar-width:none; }
@@ -88,7 +89,7 @@
     <p lang="en">Pick a screenshot and the battery in the status bar turns to 1%. It detects your phone model and the battery position, and draws it just like the real screen.</p>
     <div class="platforms"><span lang="ko">아이폰 · 갤럭시(안드로이드)</span><span lang="en">iPhone · Android</span></div>
     <div class="stores">
-      <span class="store">App Store <small><span lang="ko">출시 준비 중</span><span lang="en">Coming soon</span></small></span>
+      <a class="store" href="/onepercent/app/"><span lang="ko">웹에서 바로 쓰기</span><span lang="en">Use it on the web</span> <small style="color:#fff"><span lang="ko">아이폰</span><span lang="en">iPhone</span></small></a>
       <span class="store">Google Play <small><span lang="ko">출시 준비 중</span><span lang="en">Coming soon</span></small></span>
     </div>
   </header>
