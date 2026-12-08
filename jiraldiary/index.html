@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="GR Diary: Vent your anger, then punch it out with words">GR일기 — 열받은 그 사람, 말로 패세요</title>
+<script src="/i18n.js"></script>
+<meta name="description" content="화난 일을 일기로 쓰고, 열받은 상대를 캐릭터로 꾸며 내가 쓴 문장으로 시원하게 패는 화풀이 스트레스 일기 앱. 로그인·서버 없이 일기는 폰 안에만." data-en-content="Write down what made you angry, dress up a character to look like that person, and hit them with your own words. No login, no server, your diary stays on your phone.">
+<meta name="theme-color" content="#CC3A22">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GR일기 — 열받은 그 사람, 말로 패세요">
+<meta property="og:description" content="화풀이 스트레스 일기. 일기는 폰 안에만.">
+<meta property="og:image" content="https://nadogaebal.com/assets/jiraldiary/og.png">
+<meta property="og:url" content="https://nadogaebal.com/jiraldiary/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/jiraldiary/icon.png">
+<link rel="apple-touch-icon" href="/assets/jiraldiary/icon.png">
+<style>
+  :root {
+    --bg:#FBF8F3; --fg:#23201C; --muted:#7D756A; --card:#fff; --line:#F1ECE4;
+    --red:#CC3A22; --pink:#FBE9E5;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+         -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  .top { background:var(--red); color:#FBF8F3; }
+  .wrap { max-width:960px; margin:0 auto; padding:24px 16px 80px; }
+  .top .wrap { padding-bottom:0; }
+  nav { display:flex; justify-content:space-between; align-items:center; font-size:14px; opacity:.85; }
+  nav a { text-decoration:none; }
+  nav a:hover { text-decoration:underline; }
+  nav .right { display:flex; gap:16px; }
+
+  .hero { text-align:center; padding:48px 0 8px; }
+  .hero img { width:104px; height:104px; border-radius:24px; box-shadow:0 12px 36px rgba(0,0,0,.25); }
+  .hero h1 { font-size:clamp(40px, 9vw, 64px); line-height:1.15; margin:22px 0 12px; letter-spacing:-.02em; font-weight:900; }
+  .hero h1 em { font-style:normal; background:linear-gradient(transparent 62%, rgba(0,0,0,.22) 62%); }
+  .hero p { font-size:18px; margin:0 auto; max-width:30em; opacity:.92; }
+  .platforms { margin-top:14px; font-size:14px; opacity:.8; }
+  .stores { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:28px; }
+  .store { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:999px;
+           background:#FBF8F3; color:var(--fg); font-weight:700; font-size:15px; }
+  .store small { font-weight:600; color:var(--red); }
+
+  .shots { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:36px 16px 40px; margin:0 -16px;
+           scrollbar-width:none; }
+  .shots::-webkit-scrollbar { display:none; }
+  .shots img { flex:0 0 auto; width:min(62vw, 250px); aspect-ratio:1320/2868; height:auto; border-radius:22px;
+               scroll-snap-align:center; box-shadow:0 10px 30px rgba(0,0,0,.2); background:#b8331e; }
+  @media (min-width:1000px) { .shots { justify-content:center; } .shots img { width:146px; } }
+
+  h2 { font-size:26px; margin:56px 0 18px; letter-spacing:-.01em; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px; }
+  .card h3 { margin:0 0 6px; font-size:19px; }
+  .card p { margin:0; color:var(--muted); }
+  .num { display:inline-grid; place-items:center; width:28px; height:28px; border-radius:50%; background:var(--red); color:#fff;
+         font-weight:800; font-size:15px; margin-bottom:10px; }
+  ul { margin:0; padding-left:20px; }
+  li { margin:6px 0; }
+
+  .note { display:flex; gap:14px; align-items:flex-start; background:var(--pink); border-color:transparent; }
+  .note .ic { font-size:26px; line-height:1; }
+  .note strong { display:block; margin-bottom:4px; font-size:17px; }
+  .note p { color:var(--fg); opacity:.8; }
+
+  .help { margin-top:14px; font-size:14px; color:var(--muted); }
+
+  footer { margin-top:64px; padding-top:24px; border-top:1px solid var(--line); color:var(--muted); font-size:14px;
+           display:flex; flex-wrap:wrap; gap:8px 18px; }
+  footer a { color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="top">
+<div class="wrap">
+  <nav>
+    <a href="/">← nadogaebal</a>
+    <span class="right"><a class="lang-toggle"></a><a href="mailto:support@nadogaebal.com"><span lang="ko">문의</span><span lang="en">Contact</span></a></span>
+  </nav>
+
+  <header class="hero">
+    <img src="/assets/jiraldiary/icon.png" alt="GR일기 앱 아이콘" data-en-alt="GR Diary app icon" width="104" height="104">
+    <h1 lang="ko">열받은 그 사람<br><em>말로 패세요</em></h1>
+    <h1 lang="en">That person who<br><em>made you mad?</em></h1>
+    <p lang="ko">화난 일을 일기로 쓰고, 상대를 닮게 꾸민 캐릭터에게 내가 쓴 문장을 그대로 날려요. 오늘 것은 오늘 털고 자요.</p>
+    <p lang="en">Write down what happened, dress up a character to look like them, and throw your own sentences at it. Let it all out today.</p>
+    <div class="platforms"><span lang="ko">아이폰 · 안드로이드 · 무료</span><span lang="en">iPhone · Android · Free</span></div>
+    <div class="stores">
+      <span class="store">App Store <small><span lang="ko">출시 준비 중</span><span lang="en">Coming soon</span></small></span>
+      <span class="store">Google Play <small><span lang="ko">출시 준비 중</span><span lang="en">Coming soon</span></small></span>
+    </div>
+  </header>
+
+  <div class="shots" aria-label="앱 화면" data-en-aria-label="App screens">
+    <img src="/assets/jiraldiary/1.webp" alt="김부장 캐릭터에게 '진짜 열받네' 문장을 날려 36연타한 화면" data-en-alt="Hitting a boss character 36 times with the words 'so annoying'" loading="lazy">
+    <img src="/assets/jiraldiary/2.webp" alt="일기에 쓴 문장이 그대로 날아가는 화면" data-en-alt="Sentences from the diary flying at the character" loading="lazy">
+    <img src="/assets/jiraldiary/3.webp" alt="머리, 얼굴, 옷을 골라 상대를 닮게 꾸미는 화면" data-en-alt="Choosing hair, face and clothes to look like the person" loading="lazy">
+    <img src="/assets/jiraldiary/4.webp" alt="연타와 필살기 화면" data-en-alt="Combo hits and finishing move" loading="lazy">
+    <img src="/assets/jiraldiary/5.webp" alt="화난 상대별로 기록을 모아 둔 첫 화면" data-en-alt="Home screen with records grouped by person" loading="lazy">
+    <img src="/assets/jiraldiary/6.webp" alt="로그인 없음, 일기는 폰 안에만" data-en-alt="No login, diary stays on your phone" loading="lazy">
+  </div>
+</div>
+</div>
+
+<div class="wrap">
+  <h2><span lang="ko">이렇게 써요</span><span lang="en">How it works</span></h2>
+  <div class="grid">
+    <div class="card"><span class="num">1</span>
+      <h3><span lang="ko">상대를 꾸며요</span><span lang="en">Make the character</span></h3>
+      <p lang="ko">머리, 얼굴, 옷, 안경까지 골라 닮게 만들어요.</p><p lang="en">Pick hair, face, clothes and glasses until it looks just like them.</p></div>
+    <div class="card"><span class="num">2</span>
+      <h3><span lang="ko">일기를 써요</span><span lang="en">Write it down</span></h3>
+      <p lang="ko">손으로 쓰거나, 말로 하면 글자로 바뀌어요.</p><p lang="en">Type it, or just say it and it turns into text.</p></div>
+    <div class="card"><span class="num">3</span>
+      <h3><span lang="ko">패요</span><span lang="en">Hit back</span></h3>
+      <p lang="ko">내가 쓴 문장이 날아가 꽂혀요. 연타하고 필살기로 끝내요.</p><p lang="en">Your sentences fly and land. Combo hits, then a finishing move.</p></div>
+    <div class="card"><span class="num">4</span>
+      <h3><span lang="ko">다시 봐요</span><span lang="en">Look back</span></h3>
+      <p lang="ko">누구한테 몇 번 화났는지 기록이 남아요.</p><p lang="en">See who made you angry and how often.</p></div>
+  </div>
+
+  <h2><span lang="ko">이럴 때</span><span lang="en">When to use it</span></h2>
+  <div class="grid">
+    <div class="card"><h3>💼 <span lang="ko">직장 상사·진상 손님</span><span lang="en">Bosses · rude customers</span></h3><p lang="ko">앞에선 웃고, 퇴근길에 털어요.</p><p lang="en">Smile at work, let it out on the way home.</p></div>
+    <div class="card"><h3>🤐 <span lang="ko">말 못 할 뒷담</span><span lang="en">Things you can't say</span></h3><p lang="ko">누구에게도 못 한 얘기를 혼자 털어놔요.</p><p lang="en">Say what you can't tell anyone, just to yourself.</p></div>
+    <div class="card"><h3>😤 <span lang="ko">그냥 화나는 날</span><span lang="en">Just a bad day</span></h3><p lang="ko">상대 없이 "그냥 화풀이하기"도 돼요.</p><p lang="en">No one in particular? Use "Just vent".</p></div>
+  </div>
+
+  <h2><span lang="ko">무료예요</span><span lang="en">Free</span></h2>
+  <div class="card">
+    <ul lang="ko">
+      <li>일기 쓰기와 화풀이는 횟수 제한 없이 무료</li>
+      <li>일부 꾸미기 부품은 광고를 한 번 보면 계속 쓸 수 있어요</li>
+      <li>화풀이를 마치면 가끔 광고가 나와요</li>
+    </ul>
+    <ul lang="en">
+      <li>Writing and venting are free with no limits</li>
+      <li>Some outfit parts unlock for good after watching one ad</li>
+      <li>An ad sometimes shows after a session</li>
+    </ul>
+  </div>
+
+  <h2><span lang="ko">안심하고 쓰세요</span><span lang="en">Safe to use</span></h2>
+  <div class="card note">
+    <div class="ic">🔒</div>
+    <div>
+      <strong lang="ko">일기는 내 폰 안에만 있어요</strong>
+      <p lang="ko">로그인도 서버도 없어요. 일기, 캐릭터, 기록은 모두 폰에만 저장되고 음성 인식도 폰 안에서 해요. 피나 잔인한 장면 없이 멍과 반창고만 나와요. 자세한 내용은 <a href="/jiraldiary/privacy/">개인정보처리방침</a>을 봐 주세요.</p>
+      <strong lang="en">Your diary stays on your phone</strong>
+      <p lang="en">No login, no server. Your diary, characters and records are stored only on your phone, and speech recognition runs on the device. No blood or gore, just bruises and bandages. See the <a href="/jiraldiary/privacy/">Privacy Policy</a> for details.</p>
+    </div>
+  </div>
+  <p class="help" lang="ko">많이 힘들다면 혼자 견디지 마세요. 자살예방상담 109, 정신건강위기상담 1577-0199 (24시간).</p>
+  <p class="help" lang="en">If you're really struggling, please reach out. In Korea, call 109 (24 hours).</p>
+
+  <footer>
+    <span>© 2026 nadogaebal. All rights reserved.</span>
+    <a href="/jiraldiary/privacy/"><span lang="ko">개인정보처리방침</span><span lang="en">Privacy Policy</span></a>
+    <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a>
+  </footer>
+</div>
+</body>
+</html>
