@@ -6,7 +6,7 @@
 <title data-en="1% web: change the battery in your screenshot">1% 웹 — 스크린샷 배터리 바꾸기</title>
 <link rel="canonical" href="https://nadogaebal.com/onepercent/app/">
 <script src="/i18n.js"></script>
-<meta name="description" content="아이폰 스크린샷 속 배터리를 1%로. 사진은 서버로 보내지 않고 이 기기 안에서만 바꿈." data-en-content="Turn the battery in your iPhone screenshot to 1%. Your photo never leaves this device.">
+<meta name="description" content="아이폰·갤럭시 스크린샷 속 배터리를 1%로. 사진은 서버로 보내지 않고 이 기기 안에서만 바꿈." data-en-content="Turn the battery in your iPhone or Galaxy screenshot to 1%. Your photo never leaves this device.">
 <meta name="theme-color" content="#0b0b0c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="/assets/onepercent/icon.png">
@@ -117,6 +117,7 @@
   .note { margin-top:auto; padding-top:32px; font-size:13px; color:var(--fg3); }
   .note a { color:var(--fg2); }
   @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
+body:not(.android) .android-only, body.android .ios-only { display: none; }
 </style>
 </head>
 <body>
@@ -139,7 +140,7 @@
   </section>
 
   <h1><span lang="ko">스크린샷 배터리를<br><em>1%</em>로</span><span lang="en">Your screenshot,<br>at <em>1%</em></span></h1>
-  <p class="sub"><span lang="ko">아이폰 스크린샷을 고르면 배터리를 찾아 바꿔 줘요. 사진은 서버로 보내지 않고 이 기기 안에서만 처리해요.</span><span lang="en">Pick an iPhone screenshot and we change the battery. Your photo is processed only on this device and never uploaded.</span></p>
+  <p class="sub"><span lang="ko">아이폰·갤럭시 스크린샷을 고르면 배터리를 찾아 바꿔 줘요. 사진은 서버로 보내지 않고 이 기기 안에서만 처리해요.</span><span lang="en">Pick an iPhone or Galaxy screenshot and we change the battery. Your photo is processed only on this device and never uploaded.</span></p>
 
   <label class="pick"><input id="file" type="file" accept="image/*" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
@@ -165,7 +166,7 @@
 
     <div class="group list">
       <button class="sw" id="pct" aria-pressed="true"><span><span lang="ko">퍼센트 표시</span><span lang="en">Percentage</span></span><span class="k"></span></button>
-      <button class="sw" id="low" aria-pressed="false"><span><span lang="ko">저전력 모드</span><span lang="en">Low Power</span></span><span class="k"></span></button>
+      <button class="sw" id="low" aria-pressed="false"><span><span class="ios-only"><span lang="ko">저전력 모드</span><span lang="en">Low Power</span></span><span class="android-only"><span lang="ko">절전 모드</span><span lang="en">Power saving</span></span></span><span class="k"></span></button>
     </div>
 
     <div class="group">
@@ -183,14 +184,26 @@
     </button>
   </div>
 
-  <p class="note"><span lang="ko">지금은 아이폰 스크린샷만 돼요. 문의 <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span><span lang="en">iPhone screenshots only for now. Contact <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span></p>
+  <p class="note"><span lang="ko">문의 <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span><span lang="en">Contact <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span></p>
 </div>
 <script src="battery.js"></script>
 <script>
 (function () {
   const $ = s => document.querySelector(s);
   const canvas = $('#out'), zoom = $('#zoom');
-  const opt = { level: 1, showPercent: true, lowPower: false, colorMode: 'auto', layout: 'faceID' };
+  const opt = { level: 1, showPercent: true, lowPower: false, colorMode: 'auto', layout: 'faceID', platform: 'ios', style: 'vertical' };
+  // 쓰는 기기 OS로 먼저 찾고, 못 찾으면 다른 쪽으로도 찾아 본다 (PC에서 고른 경우 등)
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  const finders = {
+    ios: i => { const r = OnePercent.detect(i); return r && { platform: 'ios', box: r.box, layout: r.layout }; },
+    android: i => { const r = OnePercent.detectGalaxy(i); return r && { platform: 'android', box: r.box, style: r.style }; },
+  };
+  function find(i) {
+    const order = ANDROID ? ['android', 'ios'] : ['ios', 'android'];
+    for (const p of order) { const r = finders[p](i); if (r) return r; }
+    if (ANDROID) return Object.assign({ platform: 'android', default: true }, OnePercent.defaultBoxGalaxy(i.width));
+    return Object.assign({ platform: 'ios', default: true }, OnePercent.defaultBox(i.width, i.height));
+  }
   let src = null, img = null, box = null, name = 'IMG.png';
 
   // 첫 화면: 배터리가 100에서 1로 줄어드는 모습을 한 번 보여 준다
@@ -235,10 +248,12 @@
     const cx = c.getContext('2d', { willReadFrequently: true });
     cx.drawImage(src, 0, 0);
     img = cx.getImageData(0, 0, c.width, c.height);
-    const found = OnePercent.detect(img);
-    const r = found || OnePercent.defaultBox(img.width, img.height);
-    box = r.box; opt.layout = r.layout;
-    $('#msg').hidden = !!found;
+    const r = find(img);
+    box = r.box; opt.platform = r.platform;
+    if (r.layout) opt.layout = r.layout;
+    if (r.style) opt.style = r.style;
+    document.body.classList.toggle('android', r.platform === 'android');
+    $('#msg').hidden = !r.default;
     name = f.name.replace(/\.[^.]+$/, '') + '.png';
     document.body.classList.add('editing');
     $('.pick-t').innerHTML = '<span lang="ko">다른 스크린샷 고르기</span><span lang="en">Choose another</span>';
