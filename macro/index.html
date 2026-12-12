@@ -6,8 +6,8 @@
 <title data-en="Macro: menu bar automation for Mac">딸깍 — 메뉴 막대 자동화 앱</title>
     <link rel="canonical" href="https://nadogaebal.com/macro/" />
 <script src="/i18n.js"></script>
+<script src="/theme.js"></script>
 <meta name="description" content="메뉴 막대에서 단축키 실행, 오토클릭, 녹화 재생, 요청 보내기를 하는 맥용 무료 자동화 앱." data-en-content="A free Mac menu bar app for shortcuts, auto-clicking, record and replay, and sending requests.">
-<meta name="theme-color" content="#14183e">
 <meta property="og:type" content="website">
 <meta property="og:title" content="딸깍 — 메뉴 막대 자동화 앱">
 <meta property="og:description" content="메뉴 막대에서 단축키 실행, 오토클릭, 녹화 재생, 요청 보내기를 하는 맥용 무료 자동화 앱.">
@@ -17,18 +17,19 @@
 <link rel="icon" href="/assets/macro/icon.png">
 <link rel="apple-touch-icon" href="/assets/macro/icon.png">
 <style>
-  :root { --bg:#0b0d22; --fg:#f5f5f7; --muted:#a3a6c2; --card:#15183a; --line:#262a55; --accent:#7a9bff; }
+  :root { --bg:#eaecf4; --fg:#23264a; --muted:#585c7c; --card:#f5f6fa; --line:#d7dae9; --accent:#4a63e0; --glow:rgba(90,80,220,.16); }
+  :root[data-theme=dark] { --bg:#0b0d22; --fg:#f5f5f7; --muted:#a3a6c2; --card:#15183a; --line:#262a55; --accent:#7a9bff; --glow:rgba(90,80,220,.5); }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg);
          font:16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
          -webkit-font-smoothing:antialiased; }
   a { color:inherit; }
   .glow { position:absolute; inset:0 0 auto 0; height:720px; pointer-events:none;
-          background:radial-gradient(60% 70% at 50% 0%, rgba(90,80,220,.5), transparent 70%); }
+          background:radial-gradient(60% 70% at 50% 0%, var(--glow), transparent 70%); }
   .wrap { position:relative; max-width:960px; margin:0 auto; padding:24px 16px 80px; }
   nav { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted); }
   nav a { text-decoration:none; }
-  nav a:hover { color:var(--fg); }
+  nav a:hover, nav button:hover { color:var(--fg); }
   nav .right { display:flex; gap:16px; }
 
   .hero { text-align:center; padding:56px 0 32px; }
@@ -40,7 +41,7 @@
   .stores { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:28px; }
   .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:999px; text-decoration:none;
          font-weight:700; font-size:15px; border:1px solid var(--line); background:var(--card); }
-  .btn.primary { background:var(--fg); color:#000; border-color:var(--fg); }
+  .btn.primary { background:var(--fg); color:var(--bg); border-color:var(--fg); }
 
   h2 { font-size:26px; margin:64px 0 18px; letter-spacing:-.01em; }
   .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }

@@ -6,8 +6,8 @@
 <title data-en="GR Diary: Write down your stress, then blow it away">GR일기 — 쌓인 화, 일기로 쓰고 날려 버리기</title>
     <link rel="canonical" href="https://nadogaebal.com/jiraldiary/" />
 <script src="/i18n.js"></script>
+<script src="/theme.js"></script>
 <meta name="description" content="화난 일을 일기로 쓰고, 그 화를 귀여운 캐릭터로 만들어 내가 쓴 문장으로 시원하게 날려 버리는 스트레스 해소 일기 앱. 로그인·서버 없이 일기는 폰 안에만." data-en-content="Write down what made you angry, turn that stress into a cute character, and blow it away with your own words. No login, no server, your diary stays on your phone.">
-<meta name="theme-color" content="#CC3A22">
 <meta property="og:type" content="website">
 <meta property="og:title" content="GR일기 — 쌓인 화, 일기로 쓰고 날려 버리기">
 <meta property="og:description" content="화풀이 스트레스 일기. 일기는 폰 안에만.">
@@ -18,9 +18,10 @@
 <link rel="apple-touch-icon" href="/assets/jiraldiary/icon.png">
 <style>
   :root {
-    --bg:#FBF8F3; --fg:#23201C; --muted:#7D756A; --card:#fff; --line:#F1ECE4;
+    --bg:#F2EEE7; --fg:#2A2620; --muted:#756D62; --card:#F8F5F0; --line:#E4DED4;
     --red:#CC3A22; --pink:#FBE9E5;
   }
+  :root[data-theme=dark] { --bg:#1a1714; --fg:#f2ede6; --muted:#a69d91; --card:#25211d; --line:#36302a; --pink:#3a2420; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg);
          font:16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
@@ -42,7 +43,7 @@
   .platforms { margin-top:14px; font-size:14px; opacity:.8; }
   .stores { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:28px; }
   .store { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:999px;
-           background:#FBF8F3; color:var(--fg); font-weight:700; font-size:15px; }
+           background:#FBF8F3; color:#23201C; font-weight:700; font-size:15px; }
   .store small { font-weight:600; color:var(--red); }
 
   .shots { display:flex; gap:14px; overflow-x:auto; scroll-snap-type:x mandatory; padding:36px 16px 40px; margin:0 -16px;

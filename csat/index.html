@@ -6,9 +6,8 @@
 <title data-en="CSAT Clock: practice like the real Korean CSAT">수능시계 — 실제 수능처럼 연습하는 시뮬레이터</title>
     <link rel="canonical" href="https://nadogaebal.com/csat/" />
 <script src="/i18n.js"></script>
+<script src="/theme.js"></script>
 <meta name="description" content="실제 수능 시간표와 타종 그대로 모의고사를 연습하고, 구간별 시간·채점·틀린 이유를 쌓아 누적 통계로 보는 무료 웹앱. 설치 없이 브라우저에서." data-en-content="A free web app for practicing mock exams on the real Korean CSAT schedule and bells, then tracking section times, scores and mistake reasons over time. Runs in your browser, no install.">
-<meta name="theme-color" content="#f2f4f6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#101013" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:title" content="수능시계 — 실제 수능처럼 연습하는 시뮬레이터">
 <meta property="og:description" content="실제 수능 시간표와 타종 그대로. 구간별 시간 · 채점 · 누적 통계">
@@ -21,12 +20,10 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
   :root {
-    --bg:#f2f4f6; --fg:#191f28; --muted:#6b7684; --card:#ffffff; --line:#e5e8eb;
+    --bg:#eaecef; --fg:#262c35; --muted:#646e7b; --card:#f6f7f9; --line:#dadde2;
     --blue:#3182f6; --blue-soft:#e8f3ff;
   }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg:#101013; --fg:#f2f4f6; --muted:#9ea6b2; --card:#1c1c20; --line:#2a2a30; --blue:#4c94ff; --blue-soft:#1b2a40; }
-  }
+  :root[data-theme=dark] { --bg:#101013; --fg:#f2f4f6; --muted:#9ea6b2; --card:#1c1c20; --line:#2a2a30; --blue:#4c94ff; --blue-soft:#1b2a40; }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg);
          font:16px/1.65 "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
@@ -35,7 +32,7 @@
   .wrap { max-width:960px; margin:0 auto; padding:24px 16px 80px; }
   nav { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted); }
   nav a { text-decoration:none; }
-  nav a:hover { color:var(--fg); }
+  nav a:hover, nav button:hover { color:var(--fg); }
   nav .right { display:flex; gap:16px; }
 
   .hero { display:grid; gap:28px; align-items:center; padding:48px 0 16px; }

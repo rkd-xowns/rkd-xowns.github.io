@@ -6,8 +6,8 @@
 <title data-en="1%: Battery at 1%, the perfect excuse">1% — 배터리 1%, 완벽한 핑계</title>
     <link rel="canonical" href="https://nadogaebal.com/onepercent/" />
 <script src="/i18n.js"></script>
+<script src="/theme.js"></script>
 <meta name="description" content="아이폰·갤럭시 스크린샷 속 배터리를 1%로 바꿔 주는 무료 웹앱. 저전력 모드, 퍼센트 표시까지. 설치 없이 브라우저에서." data-en-content="A free web app that turns the battery in your iPhone or Galaxy screenshot to 1%. Low Power Mode and percentage too. Runs in your browser, no install.">
-<meta name="theme-color" content="#000000">
 <meta property="og:type" content="website">
 <meta property="og:title" content="1% — 배터리 1%, 완벽한 핑계">
 <meta property="og:description" content="아이폰·갤럭시 스크린샷 속 배터리를 1%로 바꿔 주는 웹앱">
@@ -18,20 +18,21 @@
 <link rel="apple-touch-icon" href="/assets/onepercent/icon.png">
 <style>
   :root {
-    --bg:#000; --fg:#f5f5f7; --muted:#9a9aa3; --card:#141416; --line:#26262b;
-    --red:#ff3b30; --yellow:#ffc400;
+    --bg:#efefec; --fg:#28282c; --muted:#62626a; --card:#f7f7f5; --line:#dbdbd6;
+    --red:#ff3b30; --yellow:#ffc400; --glow:rgba(255,59,48,.14);
   }
+  :root[data-theme=dark] { --bg:#000; --fg:#f5f5f7; --muted:#9a9aa3; --card:#141416; --line:#26262b; --glow:rgba(200,30,24,.55); }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg);
          font:16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
          -webkit-font-smoothing:antialiased; }
   a { color:inherit; }
   .glow { position:absolute; inset:0 0 auto 0; height:720px; pointer-events:none;
-          background:radial-gradient(60% 70% at 50% 0%, rgba(200,30,24,.55), transparent 70%); }
+          background:radial-gradient(60% 70% at 50% 0%, var(--glow), transparent 70%); }
   .wrap { position:relative; max-width:960px; margin:0 auto; padding:24px 16px 80px; }
   nav { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted); }
   nav a { text-decoration:none; }
-  nav a:hover { color:var(--fg); }
+  nav a:hover, nav button:hover { color:var(--fg); }
   nav .right { display:flex; gap:16px; }
 
   .hero { text-align:center; padding:56px 0 32px; }

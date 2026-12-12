@@ -6,8 +6,8 @@
 <title data-en="AI Terminal Chat: a chat window for the Claude Code CLI">AI Terminal Chat — 터미널 Claude Code를 채팅 창으로</title>
     <link rel="canonical" href="https://nadogaebal.com/aichat/" />
 <script src="/i18n.js"></script>
+<script src="/theme.js"></script>
 <meta name="description" content="터미널용 Claude Code를 채팅 화면으로 쓰는 개발자용 맥 앱. 대화마다 드는 기본 토큰이 적고, 폴더별 대화·허락 카드·알림을 지원. 무료." data-en-content="A Mac app for developers that puts the Claude Code CLI in a chat window. Fewer base tokens per message, per-folder chats, permission cards and notifications. Free.">
-<meta name="theme-color" content="#1c1b19">
 <meta property="og:type" content="website">
 <meta property="og:title" content="AI Terminal Chat — 터미널 Claude Code를 채팅 창으로">
 <meta property="og:description" content="터미널용 Claude Code를 채팅 화면으로 쓰는 개발자용 맥 앱">
@@ -17,19 +17,20 @@
 <link rel="icon" href="/assets/aichat/icon.png">
 <link rel="apple-touch-icon" href="/assets/aichat/icon.png">
 <style>
-  :root { --bg:#161513; --fg:#f3f0ea; --muted:#a8a197; --card:#211f1c; --line:#35322d; --accent:#e07a52; }
+  :root { --bg:#f0ede7; --fg:#2b2823; --muted:#696259; --card:#f7f5f1; --line:#ddd7cc; --accent:#c4602f; --code:#efebe4; --glow:rgba(194,96,60,.14); --shadow:rgba(0,0,0,.14); }
+  :root[data-theme=dark] { --bg:#161513; --fg:#f3f0ea; --muted:#a8a197; --card:#211f1c; --line:#35322d; --accent:#e07a52; --code:#2c2925; --glow:rgba(194,96,60,.45); --shadow:rgba(0,0,0,.5); }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg);
          font:16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
          -webkit-font-smoothing:antialiased; }
   a { color:inherit; }
-  code { font:14px ui-monospace, SFMono-Regular, Menlo, monospace; background:#2c2925; padding:1px 6px; border-radius:6px; }
+  code { font:14px ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--code); padding:1px 6px; border-radius:6px; }
   .glow { position:absolute; inset:0 0 auto 0; height:720px; pointer-events:none;
-          background:radial-gradient(60% 70% at 50% 0%, rgba(194,96,60,.45), transparent 70%); }
+          background:radial-gradient(60% 70% at 50% 0%, var(--glow), transparent 70%); }
   .wrap { position:relative; max-width:960px; margin:0 auto; padding:24px 16px 80px; }
   nav { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted); }
   nav a { text-decoration:none; }
-  nav a:hover { color:var(--fg); }
+  nav a:hover, nav button:hover { color:var(--fg); }
   nav .right { display:flex; gap:16px; }
 
   .hero { text-align:center; padding:56px 0 32px; }
@@ -41,11 +42,11 @@
   .stores { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:28px; }
   .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:999px; text-decoration:none;
          font-weight:700; font-size:15px; border:1px solid var(--line); background:var(--card); }
-  .btn.primary { background:var(--fg); color:#000; border-color:var(--fg); }
+  .btn.primary { background:var(--fg); color:var(--bg); border-color:var(--fg); }
 
   .hero .other-os { margin:12px auto 0; font-size:13px; color:var(--muted); }
   .shot { margin:24px auto 0; border-radius:14px; overflow:hidden; border:1px solid var(--line);
-          box-shadow:0 30px 80px rgba(0,0,0,.5); background:#faf9f7; }
+          box-shadow:0 30px 80px var(--shadow); background:#faf9f7; }
   .shot .bar { height:28px; background:#e9e6e0; display:flex; gap:7px; align-items:center; padding:0 12px; }
   .shot .bar i { width:11px; height:11px; border-radius:50%; background:#d3cfc7; }
   .shot img { display:block; width:100%; height:auto; }
