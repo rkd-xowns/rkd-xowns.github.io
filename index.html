@@ -29,11 +29,22 @@
   .social a:hover { color:var(--accent); }
   .social svg { width:16px; height:16px; }
   .section { font-size:14px; color:var(--muted); font-weight:600; margin:36px 0 8px; }
-  .section:first-of-type { margin-top:0; }
-  .links a + a { margin-left:14px; }
+  .filters { display:flex; gap:8px; margin:0 0 28px; }
+  .filters button { font:inherit; font-size:14px; line-height:1; padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:none; color:var(--muted); cursor:pointer; flex:0 0 auto; white-space:nowrap; }
+  .filters .toggle { display:flex; align-items:center; gap:6px; }
+  .filters .toggle svg { width:14px; height:14px; }
+  .filters .toggle[aria-expanded=true] { border-color:var(--fg); color:var(--fg); }
+  /* 닫히면 폭 0 + visibility:hidden(키보드로도 안 잡힘), 열면 옆으로 펼쳐짐. 좁은 화면은 옆으로 밀어 봄 */
+  .chips { display:flex; gap:8px; min-width:0; max-width:0; overflow-x:auto; scrollbar-width:none; visibility:hidden; opacity:0; transition:max-width .35s ease, opacity .25s, visibility .35s; }
+  .chips.open { max-width:560px; visibility:visible; opacity:1; }
+  .filters button[aria-pressed=true] { background:var(--fg); border-color:var(--fg); color:var(--bg); }
+  section:first-of-type .section, section[hidden] + section .section { margin-top:0; }
+  section[hidden], .app[hidden] { display:none; }
   .lang-toggle { float:right; font-size:14px; text-decoration:none; color:var(--muted); }
   .app { padding:18px 0; border-top:1px solid var(--line); display:flex; gap:16px; align-items:flex-start; }
-  .app img { width:56px; height:56px; border-radius:14px; flex:0 0 auto; }
+  .app .icon { flex:0 0 auto; width:56px; height:56px; }
+  .app h2 a { color:inherit; text-decoration:none; }
+  .app img { display:block; width:56px; height:56px; border-radius:14px; flex:0 0 auto; }
   /* 맥 아이콘은 그림 둘레에 투명한 여백(약 10%)이 있어 작아 보임 → 키워서 보이는 크기를 56px로 맞춤 */
   .app img.mac { width:70px; height:70px; margin:-7px; border-radius:0; }
   .app h2 { font-size:18px; margin:0 0 4px; }
@@ -65,72 +76,100 @@
       </div>
     </div>
   </header>
+  <div class="filters">
+    <button type="button" class="toggle" aria-expanded="false" aria-controls="chips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M7 12h10M10 18h4"/></svg><span lang="ko">필터</span><span lang="en">Filter</span></button>
+    <div class="chips" id="chips">
+    <button type="button" data-filter="all" aria-pressed="true"><span lang="ko">전체</span><span lang="en">All</span></button>
+    <button type="button" data-filter="mac" aria-pressed="false"><span lang="ko">맥용</span><span lang="en">Mac</span></button>
+    <button type="button" data-filter="win" aria-pressed="false"><span lang="ko">윈도우용</span><span lang="en">Windows</span></button>
+    <button type="button" data-filter="app" aria-pressed="false"><span lang="ko">앱</span><span lang="en">Apps</span></button>
+    <button type="button" data-filter="web" aria-pressed="false"><span lang="ko">웹</span><span lang="en">Web</span></button>
+    <button type="button" data-filter="dev" aria-pressed="false"><span lang="ko">개발자용</span><span lang="en">Developers</span></button>
+    <button type="button" data-filter="wip" aria-pressed="false"><span lang="ko">개발중</span><span lang="en">In development</span></button>
+    </div>
+  </div>
+  <section>
   <h2 class="section"><span lang="ko">앱</span><span lang="en">Apps</span></h2>
-  <div class="app">
-    <img src="/assets/jiraldiary/icon.png" alt="" width="56" height="56">
+  <div class="app" data-tags="app wip">
+    <a class="icon" href="jiraldiary/" tabindex="-1" aria-hidden="true"><img src="/assets/jiraldiary/icon.png" alt="" width="56" height="56"></a>
     <div>
-      <h2><span lang="ko">GR일기</span><span lang="en">GR Diary</span></h2>
+      <h2><a href="jiraldiary/"><span lang="ko">GR일기</span><span lang="en">GR Diary</span></a> <em class="tag"><span lang="ko">개발중</span><span lang="en">In development</span></em></h2>
       <p lang="ko">화난 일을 일기로 쓰고 상대 캐릭터를 말로 패는 화풀이 일기 · 아이폰, 안드로이드 (출시 준비 중)</p>
       <p lang="en">A vent diary: write what made you angry and hit a look-alike character with your words · iPhone, Android (coming soon)</p>
-      <div class="links"><a href="jiraldiary/"><span lang="ko">소개 보기</span><span lang="en">Learn more</span></a><a href="jiraldiary/privacy/"><span lang="ko">개인정보처리방침</span><span lang="en">Privacy Policy</span></a></div>
     </div>
   </div>
-  <div class="app">
-    <img class="mac" src="/assets/launchpad/icon.png" alt="" width="56" height="56">
+  <div class="app" data-tags="mac app">
+    <a class="icon" href="launchpad/" tabindex="-1" aria-hidden="true"><img class="mac" src="/assets/launchpad/icon.png" alt="" width="56" height="56"></a>
     <div>
-      <h2><span>Launchpad</span> <em class="tag"><span lang="ko">맥 전용</span><span lang="en">Mac only</span></em></h2>
+      <h2><a href="launchpad/"><span>Launchpad</span></a> <em class="tag"><span lang="ko">맥 전용</span><span lang="en">Mac only</span></em></h2>
       <p lang="ko">macOS에서 사라진 예전 런치패드를 다시 만든 앱 · 무료</p>
       <p lang="en">The classic Launchpad that disappeared from macOS, rebuilt · free</p>
-      <div class="links"><a href="launchpad/"><span lang="ko">소개 보기</span><span lang="en">Learn more</span></a><a href="https://github.com/rkd-xowns/launchpad/releases/latest/download/Launchpad.zip"><span lang="ko">내려받기</span><span lang="en">Download</span></a></div>
     </div>
   </div>
-  <div class="app">
-    <img class="mac" src="/assets/macro/icon.png" alt="" width="56" height="56">
+  <div class="app" data-tags="mac app">
+    <a class="icon" href="macro/" tabindex="-1" aria-hidden="true"><img class="mac" src="/assets/macro/icon.png" alt="" width="56" height="56"></a>
     <div>
-      <h2><span lang="ko">딸깍</span><span lang="en">Macro</span> <em class="tag"><span lang="ko">맥 전용</span><span lang="en">Mac only</span></em></h2>
+      <h2><a href="macro/"><span lang="ko">딸깍</span><span lang="en">Macro</span></a> <em class="tag"><span lang="ko">맥 전용</span><span lang="en">Mac only</span></em></h2>
       <p lang="ko">메뉴 막대에서 단축키 실행, 오토클릭, 녹화 재생, 요청 보내기를 하는 자동화 앱 · 무료</p>
       <p lang="en">Menu bar automation: shortcuts, auto-clicker, record and replay, and sending requests · free</p>
-      <div class="links"><a href="macro/"><span lang="ko">소개 보기</span><span lang="en">Learn more</span></a><a href="https://github.com/rkd-xowns/macro/releases/latest/download/Macro.zip"><span lang="ko">내려받기</span><span lang="en">Download</span></a></div>
     </div>
   </div>
-  <div class="app">
-    <img class="mac" src="/assets/tidy/icon.png" alt="" width="56" height="56">
+  <div class="app" data-tags="mac app">
+    <a class="icon" href="tidy/" tabindex="-1" aria-hidden="true"><img class="mac" src="/assets/tidy/icon.png" alt="" width="56" height="56"></a>
     <div>
-      <h2><span lang="ko">깨끄치</span><span lang="en">Tidy</span> <em class="tag"><span lang="ko">맥 전용</span><span lang="en">Mac only</span></em></h2>
+      <h2><a href="tidy/"><span lang="ko">깨끄치</span><span lang="en">Tidy</span></a> <em class="tag"><span lang="ko">맥 전용</span><span lang="en">Mac only</span></em></h2>
       <p lang="ko">메뉴 막대에서 램과 저장공간을 보고 큰 캐시를 휴지통으로 옮겨 정리하는 앱 · 무료</p>
       <p lang="en">See memory and storage in the menu bar and move big caches to the Trash · free</p>
-      <div class="links"><a href="tidy/"><span lang="ko">소개 보기</span><span lang="en">Learn more</span></a><a href="https://github.com/rkd-xowns/tidy/releases/latest/download/Tidy.zip"><span lang="ko">내려받기</span><span lang="en">Download</span></a></div>
     </div>
   </div>
-  <div class="app">
-    <img class="mac" src="/assets/aichat/icon.png" alt="" width="56" height="56">
+  <div class="app" data-tags="mac win app dev">
+    <a class="icon" href="aichat/" tabindex="-1" aria-hidden="true"><img class="mac" src="/assets/aichat/icon.png" alt="" width="56" height="56"></a>
     <div>
-      <h2><span>AI Terminal Chat</span> <em class="tag"><span lang="ko">맥·윈도우</span><span lang="en">Mac · Windows</span></em> <em class="tag"><span lang="ko">개발자용</span><span lang="en">For developers</span></em></h2>
+      <h2><a href="aichat/"><span>AI Terminal Chat</span></a> <em class="tag"><span lang="ko">맥·윈도우</span><span lang="en">Mac · Windows</span></em> <em class="tag"><span lang="ko">개발자용</span><span lang="en">For developers</span></em></h2>
       <p lang="ko">터미널용 Claude Code를 채팅 화면으로 쓰는 앱. 대화마다 드는 기본 토큰이 적음 · 무료</p>
       <p lang="en">A chat window for the Claude Code CLI, with fewer base tokens per message · free</p>
-      <div class="links"><a href="aichat/"><span lang="ko">소개 보기</span><span lang="en">Learn more</span></a><a href="https://github.com/rkd-xowns/ai-terminal-chat/releases/latest/download/AI-Terminal-Chat.zip"><span lang="ko">맥용</span><span lang="en">Mac</span></a><a href="https://github.com/rkd-xowns/ai-terminal-chat/releases/latest/download/AI-Terminal-Chat-Windows.zip"><span lang="ko">윈도우용</span><span lang="en">Windows</span></a></div>
     </div>
   </div>
+  </section>
+  <section>
   <h2 class="section"><span lang="ko">웹</span><span lang="en">Web</span></h2>
-  <div class="app">
-    <img src="/assets/csat/icon.png?v=2" alt="" width="56" height="56">
+  <div class="app" data-tags="web">
+    <a class="icon" href="csat/" tabindex="-1" aria-hidden="true"><img src="/assets/csat/icon.png?v=2" alt="" width="56" height="56"></a>
     <div>
-      <h2><span lang="ko">수능시계</span><span lang="en">CSAT Clock</span></h2>
+      <h2><a href="csat/"><span lang="ko">수능시계</span><span lang="en">CSAT Clock</span></a></h2>
       <p lang="ko">실제 수능 시간표와 타종에 맞춰 모의고사를 연습하는 시뮬레이터, 타이머, 스톱워치</p>
       <p lang="en">Practice mock exams on the real Korean CSAT (college entrance exam) schedule and bells. Simulator, timer and stopwatch</p>
-      <div class="links"><a href="csat/"><span lang="ko">소개 보기</span><span lang="en">Learn more</span></a><a href="https://csat.nadogaebal.com"><span lang="ko">바로 가기</span><span lang="en">Open</span></a></div>
+      <div class="links"><a href="https://csat.nadogaebal.com"><span lang="ko">바로 가기</span><span lang="en">Open</span></a></div>
     </div>
   </div>
-  <div class="app">
-    <img src="/assets/onepercent/icon.png" alt="" width="56" height="56">
+  <div class="app" data-tags="web">
+    <a class="icon" href="onepercent/" tabindex="-1" aria-hidden="true"><img src="/assets/onepercent/icon.png" alt="" width="56" height="56"></a>
     <div>
-      <h2><span>1%</span></h2>
+      <h2><a href="onepercent/"><span>1%</span></a></h2>
       <p lang="ko">아이폰·갤럭시 스크린샷의 배터리를 1%로 바꿔 주는 사진 편집 웹앱</p>
       <p lang="en">A photo editor web app that turns the battery in your iPhone or Galaxy screenshot to 1%</p>
-      <div class="links"><a href="onepercent/"><span lang="ko">소개 보기</span><span lang="en">Learn more</span></a><a href="onepercent/app/"><span lang="ko">바로 가기</span><span lang="en">Open</span></a><a href="onepercent/privacy/"><span lang="ko">개인정보처리방침</span><span lang="en">Privacy Policy</span></a></div>
+      <div class="links"><a href="onepercent/app/"><span lang="ko">바로 가기</span><span lang="en">Open</span></a></div>
     </div>
   </div>
+  </section>
   <footer><span lang="ko">문의</span><span lang="en">Contact</span>: <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a><br>© 2026 nadogaebal. All rights reserved.</footer>
 </main>
+<script>
+  var chips = document.querySelector('.chips');
+  document.querySelector('.toggle').addEventListener('click', function () {
+    var open = chips.classList.toggle('open');
+    this.setAttribute('aria-expanded', open);
+    // 접으면 전체로 되돌림: 안 보이는 필터가 걸린 채 남지 않게
+    if (!open) chips.querySelector('[data-filter=all]').click();
+  });
+  chips.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var f = b.dataset.filter;
+    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    document.querySelectorAll('.app').forEach(function (a) { a.hidden = f !== 'all' && a.dataset.tags.split(' ').indexOf(f) < 0; });
+    document.querySelectorAll('section').forEach(function (s) { s.hidden = !s.querySelector('.app:not([hidden])'); });
+  });
+</script>
 </body>
 </html>

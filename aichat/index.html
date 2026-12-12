@@ -43,6 +43,7 @@
          font-weight:700; font-size:15px; border:1px solid var(--line); background:var(--card); }
   .btn.primary { background:var(--fg); color:#000; border-color:var(--fg); }
 
+  .hero .other-os { margin:12px auto 0; font-size:13px; color:var(--muted); }
   .shot { margin:24px auto 0; border-radius:14px; overflow:hidden; border:1px solid var(--line);
           box-shadow:0 30px 80px rgba(0,0,0,.5); background:#faf9f7; }
   .shot .bar { height:28px; background:#e9e6e0; display:flex; gap:7px; align-items:center; padding:0 12px; }
@@ -81,10 +82,24 @@
     <p lang="en">It runs your own <code>claude</code> CLI behind a familiar chat window, and trims unneeded tools and instructions so every message costs fewer tokens.</p>
     <div class="platforms"><span lang="ko">맥·윈도우 · 개발자용 · 무료</span><span lang="en">Mac and Windows · For developers · Free</span></div>
     <div class="stores">
-      <a class="btn primary" href="https://github.com/rkd-xowns/ai-terminal-chat/releases/latest/download/AI-Terminal-Chat.zip"><span lang="ko">맥용 내려받기</span><span lang="en">Download for Mac</span></a>
-      <a class="btn primary" href="https://github.com/rkd-xowns/ai-terminal-chat/releases/latest/download/AI-Terminal-Chat-Windows.zip"><span lang="ko">윈도우용 내려받기</span><span lang="en">Download for Windows</span></a>
+      <a class="btn primary" href="https://github.com/rkd-xowns/ai-terminal-chat/releases/latest/download/AI-Terminal-Chat.zip" data-os="mac"><span lang="ko">맥용 내려받기</span><span lang="en">Download for Mac</span></a>
+      <a class="btn primary" href="https://github.com/rkd-xowns/ai-terminal-chat/releases/latest/download/AI-Terminal-Chat-Windows.zip" data-os="win"><span lang="ko">윈도우용 내려받기</span><span lang="en">Download for Windows</span></a>
       <a class="btn" href="https://github.com/rkd-xowns/ai-terminal-chat">GitHub</a>
     </div>
+    <script>
+      // 맥·윈도우면 내 OS 버튼만 크게, 다른 쪽은 아래 작은 링크로. 폰·아이패드 등은 둘 다 그대로.
+      (function () {
+        var ua = navigator.userAgent;
+        var os = /Windows/.test(ua) ? 'win' : /Macintosh/.test(ua) && navigator.maxTouchPoints < 2 ? 'mac' : null;
+        if (!os) return;
+        var other = document.querySelector('[data-os="' + (os === 'mac' ? 'win' : 'mac') + '"]');
+        var p = document.createElement('p');
+        p.className = 'other-os';
+        other.className = '';
+        p.appendChild(other);
+        document.querySelector('.stores').after(p);
+      })();
+    </script>
   </header>
 
   <figure style="margin:0">
