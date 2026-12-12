@@ -39,7 +39,13 @@
   .chips.open { max-width:560px; visibility:visible; opacity:1; }
   .filters button[aria-pressed=true] { background:var(--fg); border-color:var(--fg); color:var(--bg); }
   section:first-of-type .section, section[hidden] + section .section { margin-top:0; }
-  section[hidden], .app[hidden] { display:none; }
+  section[hidden], .app[hidden], .empty[hidden] { display:none; }
+  .empty { text-align:center; padding:40px 16px; border:1px dashed var(--line); border-radius:16px; color:var(--muted); animation:fade .25s ease; }
+  .empty svg { width:36px; height:36px; opacity:.6; }
+  .empty p { margin:8px 0 16px; font-size:15px; }
+  .empty button { font:inherit; font-size:14px; line-height:1; padding:9px 16px; border:1px solid var(--fg); border-radius:999px; background:var(--fg); color:var(--bg); cursor:pointer; }
+  @keyframes fade { from { opacity:0; transform:translateY(4px); } }
+  @media (prefers-reduced-motion: reduce) { .empty { animation:none; } }
   .lang-toggle { float:right; font-size:14px; text-decoration:none; color:var(--muted); }
   .app { padding:18px 0; border-top:1px solid var(--line); display:flex; gap:16px; align-items:flex-start; }
   .app .icon { flex:0 0 auto; width:56px; height:56px; }
@@ -152,6 +158,11 @@
     </div>
   </div>
   </section>
+  <div class="empty" role="status" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8.5 11h5"/></svg>
+    <p><span lang="ko">고른 조건에 모두 맞는 앱이 없어요</span><span lang="en">No apps match all selected filters</span></p>
+    <button type="button"><span lang="ko">필터 모두 풀기</span><span lang="en">Clear filters</span></button>
+  </div>
   <footer><span lang="ko">문의</span><span lang="en">Contact</span>: <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a><br>© 2026 nadogaebal. All rights reserved.</footer>
 </main>
 <script>
@@ -165,11 +176,18 @@
   chips.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (!b) return;
-    var f = b.dataset.filter;
-    this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    document.querySelectorAll('.app').forEach(function (a) { a.hidden = f !== 'all' && a.dataset.tags.split(' ').indexOf(f) < 0; });
+    var all = this.querySelector('[data-filter=all]');
+    if (b === all) this.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', x === all); });
+    else b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true');
+    // 여러 개 고르면 모두 맞는 카드만 보여 줌(교집합). 다 끄면 전체로
+    var on = [].map.call(this.querySelectorAll('button:not([data-filter=all])[aria-pressed=true]'), function (x) { return x.dataset.filter; });
+    all.setAttribute('aria-pressed', !on.length);
+    document.querySelectorAll('.app').forEach(function (a) { var t = a.dataset.tags.split(' '); a.hidden = on.length && !on.every(function (f) { return t.indexOf(f) >= 0; }); });
     document.querySelectorAll('section').forEach(function (s) { s.hidden = !s.querySelector('.app:not([hidden])'); });
+    empty.hidden = !!document.querySelector('.app:not([hidden])');
   });
+  var empty = document.querySelector('.empty');
+  empty.querySelector('button').addEventListener('click', function () { chips.querySelector('[data-filter=all]').click(); });
 </script>
 </body>
 </html>
