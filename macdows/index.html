@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title data-en="macdows: make Windows 11 feel like a MacBook">macdows — 윈도우 11을 맥북처럼</title>
+    <link rel="canonical" href="https://nadogaebal.com/macdows/" />
+<script src="/i18n.js"></script>
+<script src="/theme.js"></script>
+<meta name="description" content="윈도우 11을 맥북처럼 바꾸는 무료 앱. 메뉴 막대, Dock, Launchpad, 신호등 단추, 제어 센터. 관리자 권한 없이 설치하고 되돌릴 수 있어요." data-en-content="A free app that makes Windows 11 look and work like a MacBook: menu bar, Dock, Launchpad, traffic lights and Control Center. No admin rights needed, and it can be undone.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="macdows — 윈도우 11을 맥북처럼">
+<meta property="og:description" content="메뉴 막대, Dock, Launchpad, 신호등 단추까지. 윈도우용 무료 앱.">
+<meta property="og:image" content="https://nadogaebal.com/assets/macdows/og.png">
+<meta property="og:url" content="https://nadogaebal.com/macdows/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/macdows/icon.png">
+<link rel="apple-touch-icon" href="/assets/macdows/icon.png">
+<style>
+  :root { --bg:#eceef4; --fg:#23273f; --muted:#5a5f78; --card:#f6f7fa; --line:#d8dbe7; --accent:#3f5fd6; --code:#e6e9f2; --glow:rgba(80,90,220,.16); --shadow:rgba(20,25,70,.18); }
+  :root[data-theme=dark] { --bg:#0c0f20; --fg:#f4f5f9; --muted:#a3a8c0; --card:#161a33; --line:#282d4e; --accent:#86a2ff; --code:#20264a; --glow:rgba(90,80,220,.5); --shadow:rgba(0,0,0,.5); }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:16px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+         -webkit-font-smoothing:antialiased; }
+  a { color:inherit; }
+  code { font:14px ui-monospace, SFMono-Regular, Menlo, monospace; background:var(--code); padding:1px 6px; border-radius:6px; }
+  .glow { position:absolute; inset:0 0 auto 0; height:720px; pointer-events:none;
+          background:radial-gradient(60% 70% at 50% 0%, var(--glow), transparent 70%); }
+  .wrap { position:relative; max-width:960px; margin:0 auto; padding:24px 16px 80px; }
+  nav { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--muted); }
+  nav a { text-decoration:none; }
+  nav a:hover, nav button:hover { color:var(--fg); }
+  nav .right { display:flex; gap:16px; }
+
+  .hero { text-align:center; padding:56px 0 32px; }
+  .hero img { width:120px; height:120px; filter:drop-shadow(0 12px 30px rgba(80,80,200,.4)); }
+  .hero h1 { font-size:clamp(34px, 7.5vw, 56px); line-height:1.15; margin:18px 0 12px; letter-spacing:-.02em; font-weight:900; }
+  .hero h1 em { font-style:normal; color:var(--accent); }
+  .hero p { color:var(--muted); font-size:18px; margin:0 auto; max-width:32em; }
+  .platforms { margin-top:14px; font-size:14px; color:var(--muted); }
+  .stores { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:28px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:999px; text-decoration:none;
+         font-weight:700; font-size:15px; border:1px solid var(--line); background:var(--card); }
+  .btn.primary { background:var(--fg); color:var(--bg); border-color:var(--fg); }
+
+  .shot { margin:24px auto 0; border-radius:14px; overflow:hidden; border:1px solid var(--line);
+          box-shadow:0 30px 80px var(--shadow); }
+  .shot img { display:block; width:100%; height:auto; }
+  .caption { text-align:center; color:var(--muted); font-size:13px; margin-top:10px; }
+
+  h2 { font-size:26px; margin:64px 0 18px; letter-spacing:-.01em; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:22px; padding:22px; }
+  .card h3 { margin:0 0 6px; font-size:19px; }
+  .card p { margin:0; color:var(--muted); }
+  ol, ul { margin:0; padding-left:22px; }
+  li { margin:8px 0; }
+  .muted { color:var(--muted); }
+
+  footer { margin-top:64px; padding-top:24px; border-top:1px solid var(--line); color:var(--muted); font-size:14px;
+           display:flex; flex-wrap:wrap; gap:8px 18px; }
+  footer a { color:var(--muted); }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px 14px; align-items:start; margin-top:20px; }
+  .shots figure { margin:0; }
+  .shots .shot { margin:0; box-shadow:none; }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+  <nav>
+    <a href="/">← nadogaebal</a>
+    <span class="right"><a class="lang-toggle"></a><a href="mailto:support@nadogaebal.com"><span lang="ko">문의</span><span lang="en">Contact</span></a></span>
+  </nav>
+
+  <header class="hero">
+    <img src="/assets/macdows/icon.png" alt="macdows 앱 아이콘" data-en-alt="macdows app icon" width="120" height="120">
+    <h1 lang="ko">윈도우 11을<br><em>맥북처럼</em></h1>
+    <h1 lang="en">Windows 11,<br>like a <em>MacBook</em></h1>
+    <p lang="ko">메뉴 막대, Dock, Launchpad, 신호등 단추까지. 쓰던 PC 그대로 맥처럼 보이고 움직여요. 마음이 바뀌면 되돌려요.</p>
+    <p lang="en">Menu bar, Dock, Launchpad and traffic lights. Your PC looks and moves like a Mac, and you can undo it if you change your mind.</p>
+    <div class="platforms"><span lang="ko">윈도우 11 24H2(빌드 26100) 이상 · 64비트 · 무료</span><span lang="en">Windows 11 24H2 (build 26100) or later · 64-bit · Free · Korean interface</span></div>
+    <div class="stores">
+      <a class="btn primary" href="https://github.com/rkd-xowns/macdows/releases/latest/download/macdows.zip"><span lang="ko">윈도우용 내려받기</span><span lang="en">Download for Windows</span></a>
+      <a class="btn" href="https://github.com/rkd-xowns/macdows">GitHub</a>
+    </div>
+  </header>
+
+  <figure style="margin:0">
+      <div class="shot"><img src="/assets/macdows/desktop.webp" width="1600" height="1094" alt="바탕 화면" data-en-alt="Desktop" loading="lazy"></div>
+      <figcaption class="caption"><span lang="ko">바탕 화면</span><span lang="en">Desktop</span></figcaption>
+    </figure>
+  <div class="shots">
+    <figure style="margin:0">
+      <div class="shot"><img src="/assets/macdows/launchpad.webp" width="1600" height="900" alt="Launchpad" data-en-alt="Launchpad" loading="lazy"></div>
+      <figcaption class="caption"><span lang="ko">Launchpad</span><span lang="en">Launchpad</span></figcaption>
+    </figure>
+    <figure style="margin:0">
+      <div class="shot"><img src="/assets/macdows/control-center.webp" width="880" height="580" alt="제어 센터" data-en-alt="Control Center" loading="lazy"></div>
+      <figcaption class="caption"><span lang="ko">제어 센터</span><span lang="en">Control Center</span></figcaption>
+    </figure>
+    <figure style="margin:0">
+      <div class="shot"><img src="/assets/macdows/setup.webp" width="1220" height="742" alt="설치 화면" data-en-alt="Setup" loading="lazy"></div>
+      <figcaption class="caption"><span lang="ko">설치 화면</span><span lang="en">Setup</span></figcaption>
+    </figure>
+  </div>
+
+  <h2><span lang="ko">무엇이 바뀌나요</span><span lang="en">What changes</span></h2>
+  <div class="grid">
+    <div class="card"><h3><span lang="ko">메뉴 막대와 Dock</span><span lang="en">Menu bar and Dock</span></h3>
+      <p lang="ko">위에는 앞 앱의 메뉴와 시계, 아래에는 Dock이 있어요. 작업 표시줄은 숨겨요.</p>
+      <p lang="en">The front app's menus and a clock on top, a Dock at the bottom. The taskbar is hidden.</p></div>
+    <div class="card"><h3><span lang="ko">Launchpad와 찾기</span><span lang="en">Launchpad and search</span></h3>
+      <p lang="ko">F4로 앱을 한눈에 보고 폴더로 묶어요. Cmd+Space로 앱과 파일을 찾고 계산도 해요.</p>
+      <p lang="en">Press F4 to see every app and group them in folders. Cmd+Space finds apps and files and does math.</p></div>
+    <div class="card"><h3><span lang="ko">신호등과 전체 화면</span><span lang="en">Traffic lights and full screen</span></h3>
+      <p lang="ko">창 단추가 신호등으로 바뀌어요. 초록을 누르면 새 공간에서 전체 화면이 되고, Ctrl+←/→로 공간을 넘겨요.</p>
+      <p lang="en">Window buttons become traffic lights. Green opens full screen in its own space; switch with Ctrl+←/→.</p></div>
+    <div class="card"><h3><span lang="ko">창 배치와 지니 효과</span><span lang="en">Window tiling and genie effect</span></h3>
+      <p lang="ko">초록 단추에 잠깐 머물면 창 배치 메뉴가 떠요. 최소화하면 Dock으로 빨려 들어가요.</p>
+      <p lang="en">Hover over green for the tiling menu. Minimized windows get pulled into the Dock.</p></div>
+    <div class="card"><h3><span lang="ko">제어 센터와 알림 센터</span><span lang="en">Control and Notification Center</span></h3>
+      <p lang="ko">소리·밝기·다크 모드와 저장 공간을 한곳에서 봐요. 알림도 오른쪽 위에 모여요.</p>
+      <p lang="en">Sound, brightness, dark mode and storage in one place, with notifications at the top right.</p></div>
+    <div class="card"><h3><span lang="ko">맥 키보드처럼</span><span lang="en">Keys like a Mac</span></h3>
+      <p lang="ko">Cmd 단축키를 쓰고, Caps Lock을 짧게 눌러 한/영을 바꿔요. 폴더 창과 설정 앱도 맥 모양이에요.</p>
+      <p lang="en">Use Cmd shortcuts, and tap Caps Lock to switch Korean and English. Folder windows and Settings get a Mac look too.</p></div>
+  </div>
+
+  <h2><span lang="ko">설치 방법</span><span lang="en">How to install</span></h2>
+  <div class="card">
+    <ol lang="ko">
+      <li>위 <b>윈도우용 내려받기</b>로 받은 <code>macdows.zip</code>을 계속 둘 폴더에 풀어요.</li>
+      <li><code>macdows.exe</code>를 실행해요. 코드 서명이 없어서 'Windows의 PC 보호' 창이 뜰 수 있어요. 그러면 <b>추가 정보 → 실행</b>을 눌러요.</li>
+      <li>설치 화면에서 바뀌는 것을 보고 <b>설치</b>를 눌러요. <b>취소</b>하면 아무것도 바뀌지 않아요. 관리자 권한은 필요 없어요.</li>
+    </ol>
+    <ol lang="en">
+      <li>Unzip <code>macdows.zip</code> from <b>Download for Windows</b> above into a folder you will keep.</li>
+      <li>Run <code>macdows.exe</code>. It is not code-signed, so "Windows protected your PC" may appear. Choose <b>More info → Run anyway</b>.</li>
+      <li>Review the changes on the setup screen and click <b>설치</b> (Install). <b>취소</b> (Cancel) changes nothing. No admin rights needed.</li>
+    </ol>
+  </div>
+
+  <h2><span lang="ko">지우기</span><span lang="en">How to remove</span></h2>
+  <div class="card">
+    <p lang="ko"><code>uninstall.bat</code>을 실행하면 바꾼 설정이 원래대로 돌아가요. 그다음 폴더를 지우면 돼요.</p>
+    <p lang="en">Run <code>uninstall.bat</code> to restore the settings it changed, then delete the folder.</p>
+  </div>
+
+  <h2><span lang="ko">알아 두세요</span><span lang="en">Good to know</span></h2>
+  <div class="card">
+    <ul lang="ko">
+      <li>폴더 창과 설정 앱에 DLL을 넣어 모양을 바꿔요. 백신이 경고할 수 있어요.</li>
+      <li>게임 안티치트에 어떤 영향을 주는지는 확인하지 못했어요. 온라인 게임을 할 때는 지우고 하세요.</li>
+      <li>한 대의 PC에서만 시험했어요. 전체 화면 공간은 주 모니터에서만 돼요.</li>
+      <li>정보를 인터넷으로 보내지 않아요. 선택 기능인 <code>real-buttons.bat</code>만 마이크로소프트 서버에서 파일을 받아요.</li>
+    </ul>
+    <ul lang="en">
+      <li>It loads a DLL into folder windows and the Settings app to restyle them. Antivirus software may warn you.</li>
+      <li>Its effect on game anti-cheat is untested. Remove it before playing online games.</li>
+      <li>It has been tested on one PC only. Full-screen spaces work on the main monitor only.</li>
+      <li>It sends no data. Only the optional <code>real-buttons.bat</code> downloads files from Microsoft's server.</li>
+    </ul>
+    <p class="muted" style="margin-top:14px"><span lang="ko">Apple, Microsoft와 관계없는 개인 프로젝트예요. Apple의 로고·글꼴·그림은 들어 있지 않아요.</span><span lang="en">A personal project, not affiliated with Apple or Microsoft. It contains no Apple logos, fonts or artwork.</span></p>
+  </div>
+
+  <footer>
+    <span>© 2026 nadogaebal</span>
+    <a href="https://github.com/rkd-xowns/macdows">GitHub</a>
+    <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a>
+  </footer>
+</div>
+</body>
+</html>
