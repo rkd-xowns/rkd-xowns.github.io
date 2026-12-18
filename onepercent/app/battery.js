@@ -62,9 +62,10 @@
     return { box: { right: W * 0.911, centerY: W * 0.0804, height: W * 0.0315 }, layout: 'faceID' };
   }
 
-  function detect(img) { return detectWith(img, false) || detectWith(img, true); }
+  // 마지막은 대비를 낮춰 한 번 더(iOS 26 반투명 회색 배터리가 어두운 사진 위에 있으면 차이가 60 언저리, IMG_3528)
+  function detect(img) { return detectWith(img, false) || detectWith(img, true) || detectWith(img, true, 40); }
 
-  function detectWith(img, perColumn) {
+  function detectWith(img, perColumn, t = 60) {
     const W = img.width, fw = W;
     const layout = img.height / fw < 1.9 ? 'homeButton' : 'faceID';
     const x0 = Math.floor(fw * 0.55), x1 = W - 1;
@@ -89,7 +90,7 @@
       colBg = new Array(rw).fill(one);
     }
 
-    const { mask, comps } = scan(img, x0, rw, rh, x => colBg[x], 60);
+    const { mask, comps } = scan(img, x0, rw, rh, x => colBg[x], t);
 
     // 배터리 본체: 가로로 긴 둥근 사각형, 상태바 안에서 가장 오른쪽
     let body = null;
@@ -181,29 +182,30 @@
   }
 
   // 지울 영역을 위/아래 바깥 픽셀 사이 그라데이션으로 채운다
-  function inpaint(ctx, img, r, smooth = 2) {
+  function inpaint(ctx, img, r, smooth = 2, sides = true) {
     const x0 = Math.max(0, Math.floor(r.x)), x1 = Math.min(img.width, Math.ceil(r.x + r.w));
     const y0 = Math.max(0, Math.floor(r.y)), y1 = Math.min(img.height, Math.ceil(r.y + r.h));
     const w = x1 - x0, h = y1 - y0;
     if (w <= 0 || h <= 0) return;
-    const edge = y => {
+    // 네 변 바깥 줄을 거리에 반비례해 섞는다(위아래만 섞으면 위·아래 색이 다를 때 네모 자국이 남음)
+    const line = (n, at) => {
       const out = [];
-      for (let i = 0; i < w; i++) {
-        let a = 0, b = 0, c = 0, n = 0;
-        for (let dx = -smooth; dx <= smooth; dx++) for (const yy of [y, y + (y < y0 ? -1 : 1)]) {
-          const p = rgbAt(img, x0 + i + dx, yy); a += p[0]; b += p[1]; c += p[2]; n++;
+      for (let i = 0; i < n; i++) {
+        let a = 0, b = 0, c = 0, k = 0;
+        for (let d = -smooth; d <= smooth; d++) for (const o of [0, 1]) {
+          const p = at(i, d, o); a += p[0]; b += p[1]; c += p[2]; k++;
         }
-        out.push([a / n, b / n, c / n]);
+        out.push([a / k, b / k, c / k]);
       }
       return out;
     };
-    const top = edge(y0 - 2), bot = edge(y1 + 1);
+    const top = line(w, (i, d, o) => rgbAt(img, x0 + i + d, y0 - 2 - o)), bot = line(w, (i, d, o) => rgbAt(img, x0 + i + d, y1 + 1 + o));
+    const lft = line(h, (j, d, o) => rgbAt(img, x0 - 2 - o, y0 + j + d)), rgt = line(h, (j, d, o) => rgbAt(img, x1 + 1 + o, y0 + j + d));
     const patch = ctx.createImageData(w, h);
     for (let j = 0; j < h; j++) {
-      const v = (j + 0.5) / h;
       for (let i = 0; i < w; i++) {
-        const k = (j * w + i) * 4, t = top[i], b = bot[i];
-        for (let c = 0; c < 3; c++) patch.data[k + c] = Math.round(t[c] * (1 - v) + b[c] * v);
+        const k = (j * w + i) * 4, wt = 1 / (j + 1), wb = 1 / (h - j), wl = sides ? 1 / (i + 1) : 0, wr = sides ? 1 / (w - i) : 0, sum = wt + wb + wl + wr;
+        for (let c = 0; c < 3; c++) patch.data[k + c] = Math.round((top[i][c] * wt + bot[i][c] * wb + lft[j][c] * wl + rgt[j][c] * wr) / sum);
         patch.data[k + 3] = 255;
       }
     }
@@ -775,12 +777,21 @@
           ctx.fillText(txt, ix + icon + h * 0.22, midY + tc / 2);
         }
       }
-    } else if (c.pill === 'recording' && ISLAND_WIDTHS.includes(img.width)) {
-      // 다이내믹 아일랜드 폰: 녹화는 시계 대신 아일랜드에 빨간 테두리 + 점 (IMG_3529 실측, 글자 높이 기준)
-      const h = cap * 3, w = cap * 13.15, x = img.width / 2 - cap * 0.26 - w / 2, lw = cap * 0.11;
+    } else if ((c.pill === 'recording' || c.pill === 'navigation') && ISLAND_WIDTHS.includes(img.width)) {
+      // 다이내믹 아일랜드 폰: 녹화·내비는 시계 대신 아일랜드에 뜸. 녹화 = 빨간 테두리 + 점 (IMG_3529 실측, 글자 높이 기준)
+      // 통화는 아일랜드 폰도 초록 시계 알약 (IMG_3528 실측)이라 아래 알약으로 그림
+      const h = cap * 3, w = cap * 13.15, x = img.width / 2 - cap * 0.26 - w / 2, lw = cap * 0.11, rec = c.pill === 'recording';
       ctx.beginPath(); ctx.roundRect(x + lw / 2, midY - h / 2 + lw / 2, w - lw, h - lw, (h - lw) / 2);
-      ctx.fillStyle = '#000'; ctx.fill(); ctx.strokeStyle = '#4f0d0d'; ctx.lineWidth = lw; ctx.stroke();
-      ctx.fillStyle = '#d04131'; ctx.beginPath(); ctx.arc(x + h / 2, midY, cap * 0.43, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.fill();
+      if (rec) {
+        ctx.strokeStyle = '#4f0d0d'; ctx.lineWidth = lw; ctx.stroke();
+        ctx.fillStyle = '#d04131'; ctx.beginPath(); ctx.arc(x + h / 2, midY, cap * 0.43, 0, Math.PI * 2); ctx.fill();
+      } else { // shortcut: 내비 모양은 실측 없이 추정(왼쪽 화살표 + 오른쪽 거리), 진짜 스크린샷 받으면 맞춤
+        const icon = cap * 1.3;
+        drawIcon(ctx, 'navigation', x + h / 2 - icon / 2, midY - icon / 2, icon, PILLS.ios.navigation);
+        ctx.font = fontAt(size); ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
+        ctx.fillText(CHIP_TEXT.navigation, x + w - h * 0.45, midY + cap / 2);
+      }
     } else if (pillColor) { // 아이폰: 시계를 알약으로 감쌈
       capsule(t.x - cap * 0.6, right - t.x + cap * 1.2, cap * 1.75);
       color = '#fff';
@@ -824,6 +835,7 @@
   function detectIndicator(img, box, opt) {
     const W = img.width, android = opt.platform === 'android';
     if (!android && opt.layout === 'homeButton') return null;
+    if (!android && ISLAND_WIDTHS.includes(W)) { const r = detectIsland(img, box); if (r) return r; }
     const B = bandOf(img, box.centerY, Math.max(iconHeight(box) * 1.6, W * 0.045), 0, Math.floor(W * (android ? 0.6 : 0.5)) - 1);
     if (B.rh < 4) return null;
     const mask = new Uint8Array(B.rw * B.rh);
@@ -847,12 +859,38 @@
     return { rect: best.rect, color, kind };
   }
 
+  // 다이내믹 아일랜드에 뜬 녹화(빨강)·통화(초록)·내비(파랑) 표시. 아일랜드는 가운데가 까맣고 색은 그 안에만 있다
+  function detectIsland(img, box) {
+    const W = img.width, cy = Math.round(box.centerY), a = Math.floor(W * 0.25), b = Math.ceil(W * 0.75);
+    if (Math.max(...rgbAt(img, W >> 1, cy)) > 30) return null;
+    const y0 = Math.max(0, Math.round(cy - W * 0.06)), rh = Math.round(W * 0.12), rw = b - a, mask = new Uint8Array(rw * rh);
+    for (let y = 0; y < rh; y++) for (let x = 0; x < rw; x++) {
+      const p = rgbAt(img, a + x, y0 + y), mx = Math.max(...p);
+      mask[y * rw + x] = mx - Math.min(...p) > 50 && mx > 60 ? 1 : 0;
+    }
+    // 찾는 칸 가장자리에 닿는 색은 배경화면(아일랜드 안 표시는 칸 안에 들어옴)
+    const comps = group(mask, rw, rh, a, y0, 20).filter(c => c.minX > a && c.maxX < b - 1 && c.minY > y0 && c.maxY < y0 + rh - 1);
+    if (!comps.length) return null;
+    const minX = Math.min(...comps.map(c => c.minX)), maxX = Math.max(...comps.map(c => c.maxX));
+    const minY = Math.min(...comps.map(c => c.minY)), maxY = Math.max(...comps.map(c => c.maxY));
+    const ch = [[], [], []];
+    for (const c of comps) for (let y = c.minY; y <= c.maxY; y++) for (let x = c.minX; x <= c.maxX; x++) {
+      if (mask[(y - y0) * rw + x - a]) rgbAt(img, x, y).forEach((v, i) => ch[i].push(v));
+    }
+    const [r, g, bl] = ch.map(median);
+    const kind = r > g + 60 && r > bl + 40 ? 'recording' : g > r + 40 && g > bl + 20 ? 'call' : bl > r + 40 ? 'location' : null;
+    if (!kind) return null;
+    const half = Math.max(W / 2 - minX, maxX - W / 2) + W * 0.003, h = Math.max(maxY - minY + 1, W * 0.088), mid = (minY + maxY) / 2;
+    return { rect: { x: W / 2 - half, y: mid - h / 2, w: half * 2, h }, color: [r, g, bl], kind, island: true };
+  }
+
   // 알약을 지운 새 캔버스. 시계가 알약 안에 있으면 글자만 다시 그리고, 밖에 있으면(갤럭시) 뒤 아이콘을 당긴다
   function removeIndicator(source, img, box, opt, pill, clock) {
     const canvas = document.createElement('canvas');
     canvas.width = img.width; canvas.height = img.height;
     const ctx = canvas.getContext('2d', { willReadFrequently: true }), r = pill.rect, pad = Math.max(5, r.h * 0.12);
     ctx.drawImage(source, 0, 0);
+    if (pill.island) { inpaint(ctx, img, outset(r, pad), Math.floor(r.h * 0.25), false); return canvas; } // 옆은 상태바 아이콘이라 위아래만 섞음
     const outside = opt.platform === 'android' && clock && !contains(outset(r, 4), clock.rect);
     if (outside && moveIcons(ctx, img, r, r.x + r.w + pad, r.x - pad, r.h * 1.5, () => r.x)) return canvas;
     inpaint(ctx, img, outset(r, pad), Math.floor(r.h * 0.25));
