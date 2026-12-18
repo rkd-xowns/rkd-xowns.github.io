@@ -99,13 +99,17 @@
   .list { border-radius:14px; background:var(--s1); border:1px solid var(--line); overflow:hidden; }
   .sw { display:flex; width:100%; align-items:center; justify-content:space-between; height:52px; padding:0 16px;
         border:0; background:transparent; font-size:16px; cursor:pointer; text-align:left; }
-  .sw + .sw { box-shadow:inset 0 1px 0 var(--line); }
+  .sw:not([hidden]) ~ .sw { box-shadow:inset 0 1px 0 var(--line); }
   .sw .k { width:48px; height:28px; border-radius:14px; background:var(--s3); position:relative; flex:none; transition:background-color .2s var(--ease); }
   .sw .k::after { content:""; position:absolute; left:2px; top:2px; width:24px; height:24px; border-radius:12px; background:#fff;
                   box-shadow:0 2px 4px rgba(0,0,0,.3); transition:transform .2s var(--ease); }
   .sw[aria-pressed=true] .k { background:var(--green); }
   #low[aria-pressed=true] .k { background:var(--yellow); }
   .sw[aria-pressed=true] .k::after { transform:translateX(20px); }
+
+  .sw[hidden], .list:not(:has(.sw:not([hidden]))) { display:none; }
+  #clockGroup .msg { margin:0 4px 12px; }
+  .sw input { color-scheme:dark; height:36px; padding:0 12px; border:0; border-radius:10px; background:var(--s3); }
 
   .save { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:56px; margin-top:32px; border:0; border-radius:16px;
           background:var(--red); color:#fff; font-weight:600; font-size:17px; cursor:pointer; transition:transform .1s var(--ease), filter .15s var(--ease); }
@@ -167,6 +171,43 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     <div class="group list">
       <button class="sw" id="pct" aria-pressed="true"><span><span lang="ko">퍼센트 표시</span><span lang="en">Percentage</span></span><span class="k"></span></button>
       <button class="sw" id="low" aria-pressed="false"><span><span class="ios-only"><span lang="ko">저전력 모드</span><span lang="en">Low Power</span></span><span class="android-only"><span lang="ko">절전 모드</span><span lang="en">Power saving</span></span></span><span class="k"></span></button>
+      <button class="sw" id="alert" aria-pressed="false"><span><span lang="ko">배터리 부족 알림창</span><span lang="en">Low Battery Alert</span></span><span class="k"></span></button>
+    </div>
+
+    <div class="group" id="alertOpts" hidden>
+      <span class="label"><span lang="ko">알림창 모양</span><span lang="en">Alert Style</span></span>
+      <div class="seg ios-only" style="margin-bottom:8px">
+        <button data-alert-style="glass">iOS 26</button>
+        <button data-alert-style="classic"><span lang="ko">이전 iOS</span><span lang="en">Older iOS</span></button>
+      </div>
+      <div class="seg">
+        <button data-alert-dark="false"><span lang="ko">밝게</span><span lang="en">Light</span></button>
+        <button data-alert-dark="true"><span lang="ko">어둡게</span><span lang="en">Dark</span></button>
+      </div>
+    </div>
+
+    <div id="clockGroup">
+      <div class="group">
+        <span class="label"><span lang="ko">시계·상태바</span><span lang="en">Clock &amp; status bar</span></span>
+        <p class="msg" id="noClock" hidden><span lang="ko">이 스크린샷에서는 시계를 찾지 못했어요</span><span lang="en">Couldn't find the clock in this screenshot</span></p>
+        <p class="msg" id="inPill" hidden><span lang="ko">표시를 지우면 시계와 상태바도 바꿀 수 있어요</span><span lang="en">Remove the indicator to edit the clock and status bar</span></p>
+        <div class="list">
+          <button class="sw" id="rmInd" aria-pressed="false" hidden><span id="rmIndT"></span><span class="k"></span></button>
+          <button class="sw needs-clock" id="clockOn" aria-pressed="false"><span><span lang="ko">시간 바꾸기</span><span lang="en">Change the time</span></span><span class="k"></span></button>
+          <label class="sw clock-opt"><span><span lang="ko">시간</span><span lang="en">Time</span></span><input type="time" id="time" required></label>
+          <button class="sw clock-opt" id="h24" aria-pressed="false"><span><span lang="ko">24시간제로 표시</span><span lang="en">24-hour time</span></span><span class="k"></span></button>
+          <button class="sw needs-clock" id="arrow" aria-pressed="false"><span><span lang="ko">위치 사용 중 아이콘</span><span lang="en">Location icon</span></span><span class="k"></span></button>
+        </div>
+      </div>
+      <div class="group needs-clock">
+        <span class="label"><span lang="ko">상태바 표시 넣기</span><span lang="en">Add an indicator</span></span>
+        <div class="seg">
+          <button data-pill="none"><span lang="ko">없음</span><span lang="en">None</span></button>
+          <button data-pill="call"><span lang="ko">통화</span><span lang="en">Call</span></button>
+          <button data-pill="recording"><span lang="ko">녹화</span><span lang="en">Rec</span></button>
+          <button data-pill="navigation"><span lang="ko">내비</span><span lang="en">Nav</span></button>
+        </div>
+      </div>
     </div>
 
     <div class="group">
@@ -186,7 +227,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
 
   <p class="note"><span lang="ko">문의 <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span><span lang="en">Contact <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span></p>
 </div>
-<script src="battery.js"></script>
+<script src="battery.js?v=3"></script>
 <script>
 (function () {
   const $ = s => document.querySelector(s);
@@ -204,6 +245,11 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     if (ANDROID) return Object.assign({ platform: 'android', default: true }, OnePercent.defaultBoxGalaxy(i.width));
     return Object.assign({ platform: 'ios', default: true }, OnePercent.defaultBox(i.width, i.height));
   }
+  const alertOpt = { style: 'glass', dark: true, lang: document.documentElement.lang };
+  let alertOn = false;
+  const clockOpt = { info: null, enabled: false, hour: 3, minute: 12, use24h: false, pill: 'none', arrow: false, lang: alertOpt.lang };
+  let indicator = null, removing = false, orig = null; // orig: 표시를 지우기 전 원본 { src, img, clock }
+  let focus = 'battery'; // 확대 칸에 보여 줄 곳
   let src = null, img = null, box = null, name = 'IMG.png';
 
   // 첫 화면: 배터리가 100에서 1로 줄어드는 모습을 한 번 보여 준다
@@ -221,23 +267,56 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     requestAnimationFrame(step);
   })();
 
-  // 상태바 오른쪽(배터리 둘레)만 잘라 크게 보여 준다
+  // 배터리 둘레(시계를 만지는 중이면 시계 둘레)만 잘라 크게 보여 준다
   function drawZoom() {
     const h = box.height, x1 = Math.min(canvas.width, box.right + h * 1.2);
-    const sw = Math.min(h * 8.5, x1), sh = h * 3.2, sx = x1 - sw, sy = Math.max(0, box.centerY - sh / 2);
+    const sw = Math.min(h * 8.5, x1), sh = h * 3.2, left = focus === 'clock' && (clockOpt.info || indicator);
+    const sx = left ? Math.min(Math.max(0, left.rect.x - h * 1.5), canvas.width - sw) : x1 - sw, sy = Math.max(0, box.centerY - sh / 2);
     zoom.width = Math.round(sw); zoom.height = Math.round(sh);
     zoom.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, zoom.width, zoom.height);
   }
 
   function draw() {
     if (!src) return;
+    opt.alert = alertOn && alertOpt;
+    opt.clock = clockOpt.info && (clockOpt.enabled || clockOpt.arrow || clockOpt.pill !== 'none') ? clockOpt : null;
     OnePercent.render(canvas, src, img, box, opt);
     drawZoom();
     document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', $('#custom').value === '' && +b.dataset.level === opt.level));
     document.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === opt.colorMode));
     $('#pct').setAttribute('aria-pressed', opt.showPercent);
     $('#low').setAttribute('aria-pressed', opt.lowPower);
+    $('#alert').setAttribute('aria-pressed', alertOn);
+    $('#alertOpts').hidden = !alertOn;
+    $('#clockOn').setAttribute('aria-pressed', clockOpt.enabled);
+    $('#h24').setAttribute('aria-pressed', clockOpt.use24h);
+    $('#arrow').setAttribute('aria-pressed', clockOpt.arrow);
+    $('#rmInd').setAttribute('aria-pressed', removing);
+    $('#rmInd').hidden = !indicator;
+    const inPill = !clockOpt.info && indicator && !removing;
+    $('#inPill').hidden = !inPill;
+    $('#noClock').hidden = !!clockOpt.info || inPill;
+    document.querySelectorAll('.needs-clock').forEach(e => { e.hidden = !clockOpt.info; });
+    document.querySelectorAll('.clock-opt').forEach(e => { e.hidden = !clockOpt.info || !clockOpt.enabled; });
+    document.querySelectorAll('[data-pill]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pill === clockOpt.pill));
+    document.querySelectorAll('[data-alert-style]').forEach(b => b.setAttribute('aria-pressed', b.dataset.alertStyle === alertOpt.style));
+    document.querySelectorAll('[data-alert-dark]').forEach(b => b.setAttribute('aria-pressed', b.dataset.alertDark === String(alertOpt.dark)));
   }
+
+  const pixels = c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height);
+
+  // 통화·녹화 표시 지우기: 작업용 원본을 지운 그림으로 바꿔 끼운다
+  function setRemoving(on) {
+    removing = on;
+    ({ src, img } = orig);
+    clockOpt.info = orig.clock;
+    if (on) {
+      src = OnePercent.removeIndicator(orig.src, orig.img, box, opt, indicator, orig.clock);
+      img = pixels(src);
+      clockOpt.info = OnePercent.detectClock(img, box, opt);
+    }
+  }
+  const IND = { call: ['통화 중', 'call'], recording: ['화면 녹화', 'recording'], sharing: ['화면 공유', 'screen sharing'], location: ['위치·내비', 'location'], other: ['상태바', 'status bar'] };
 
   $('#file').addEventListener('change', async e => {
     const f = e.target.files[0];
@@ -245,15 +324,25 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     try { src = await createImageBitmap(f); } catch (err) { alert('이미지를 열 수 없어요 / Cannot open image'); return; }
     const c = document.createElement('canvas');
     c.width = src.width; c.height = src.height;
-    const cx = c.getContext('2d', { willReadFrequently: true });
-    cx.drawImage(src, 0, 0);
-    img = cx.getImageData(0, 0, c.width, c.height);
+    c.getContext('2d', { willReadFrequently: true }).drawImage(src, 0, 0);
+    img = pixels(c);
     const r = find(img);
     box = r.box; opt.platform = r.platform;
+    alertOpt.dark = box.iconIsLight ?? true;
     if (r.layout) opt.layout = r.layout;
     if (r.style) opt.style = r.style;
     document.body.classList.toggle('android', r.platform === 'android');
     $('#msg').hidden = !r.default;
+    orig = { src, img, clock: OnePercent.detectClock(img, box, opt) };
+    indicator = OnePercent.detectIndicator(img, box, opt);
+    if (indicator) $('#rmIndT').textContent = clockOpt.lang === 'ko' ? IND[indicator.kind][0] + ' 표시 지우기' : `Remove ${IND[indicator.kind][1]} indicator`;
+    setRemoving(false);
+    focus = 'battery';
+    if (!clockOpt.enabled) { // 시계 기본값 = 파일 시각
+      const d = new Date(f.lastModified);
+      clockOpt.hour = d.getHours(); clockOpt.minute = d.getMinutes();
+      $('#time').value = d.toTimeString().slice(0, 5);
+    }
     name = f.name.replace(/\.[^.]+$/, '') + '.png';
     document.body.classList.add('editing');
     $('.pick-t').innerHTML = '<span lang="ko">다른 스크린샷 고르기</span><span lang="en">Choose another</span>';
@@ -262,6 +351,17 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     e.target.value = '';
   });
 
+  // 시계 쪽을 만지면 확대 칸을 시계로, 다른 곳을 만지면 배터리로 (각 버튼의 draw()보다 먼저 돌게 capture)
+  $('#editor').addEventListener('click', e => { if (e.target.closest('button, input')) focus = e.target.closest('#clockGroup') ? 'clock' : 'battery'; }, true);
+  $('#rmInd').onclick = () => { setRemoving(!removing); draw(); };
+  $('#clockOn').onclick = () => { clockOpt.enabled = !clockOpt.enabled; draw(); };
+  $('#h24').onclick = () => { clockOpt.use24h = !clockOpt.use24h; draw(); };
+  $('#arrow').onclick = () => { clockOpt.arrow = !clockOpt.arrow; draw(); };
+  $('#time').addEventListener('input', e => {
+    if (!e.target.value) return;
+    [clockOpt.hour, clockOpt.minute] = e.target.value.split(':').map(Number); draw();
+  });
+  document.querySelectorAll('[data-pill]').forEach(b => b.onclick = () => { clockOpt.pill = b.dataset.pill; draw(); });
   document.querySelectorAll('[data-level]').forEach(b => b.onclick = () => { opt.level = +b.dataset.level; $('#custom').value = ''; draw(); });
   $('#custom').addEventListener('input', e => {
     const v = Math.round(+e.target.value);
@@ -270,6 +370,9 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   document.querySelectorAll('[data-color]').forEach(b => b.onclick = () => { opt.colorMode = b.dataset.color; draw(); });
   $('#pct').onclick = () => { opt.showPercent = !opt.showPercent; draw(); };
   $('#low').onclick = () => { opt.lowPower = !opt.lowPower; draw(); };
+  $('#alert').onclick = () => { alertOn = !alertOn; draw(); };
+  document.querySelectorAll('[data-alert-style]').forEach(b => b.onclick = () => { alertOpt.style = b.dataset.alertStyle; draw(); });
+  document.querySelectorAll('[data-alert-dark]').forEach(b => b.onclick = () => { alertOpt.dark = b.dataset.alertDark === 'true'; draw(); });
 
   // 아이폰은 공유 시트의 "이미지 저장"으로 사진 앱에 바로 넣고, 안 되면 파일로 내려받는다
   $('#save').onclick = () => canvas.toBlob(async blob => {
