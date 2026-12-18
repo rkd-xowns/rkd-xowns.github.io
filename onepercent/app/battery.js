@@ -722,7 +722,9 @@
     ios: { call: '#33c759', recording: '#ff3b30', navigation: '#007aff' },
     android: { call: '#57b966', recording: '#b3000a', navigation: '#1a73e8' },
   };
-  const CHIP_TEXT = { call: '', recording: '0:15', navigation: '300m' };
+  // 다이내믹 아일랜드 아이폰 스크린샷 가로 픽셀(14 Pro~17, Air). shortcut: 줄인 사진은 못 알아봄, 필요하면 비율로 바꿈
+  const ISLAND_WIDTHS = [1179, 1290, 1206, 1320, 1260];
+  const CHIP_TEXT ={ call: '', recording: '0:15', navigation: '300m' };
 
   function clockText(c, opt) {
     const mm = String(c.minute).padStart(2, '0');
@@ -773,8 +775,14 @@
           ctx.fillText(txt, ix + icon + h * 0.22, midY + tc / 2);
         }
       }
+    } else if (c.pill === 'recording' && ISLAND_WIDTHS.includes(img.width)) {
+      // 다이내믹 아일랜드 폰: 녹화는 시계 대신 아일랜드에 빨간 테두리 + 점 (IMG_3529 실측, 글자 높이 기준)
+      const h = cap * 3, w = cap * 13.15, x = img.width / 2 - cap * 0.26 - w / 2, lw = cap * 0.11;
+      ctx.beginPath(); ctx.roundRect(x + lw / 2, midY - h / 2 + lw / 2, w - lw, h - lw, (h - lw) / 2);
+      ctx.fillStyle = '#000'; ctx.fill(); ctx.strokeStyle = '#4f0d0d'; ctx.lineWidth = lw; ctx.stroke();
+      ctx.fillStyle = '#d04131'; ctx.beginPath(); ctx.arc(x + h / 2, midY, cap * 0.43, 0, Math.PI * 2); ctx.fill();
     } else if (pillColor) { // 아이폰: 시계를 알약으로 감쌈
-      capsule(t.x - cap * 0.72, right - t.x + cap * 1.44, cap * 2.05);
+      capsule(t.x - cap * 0.6, right - t.x + cap * 1.2, cap * 1.75);
       color = '#fff';
       if (!c.enabled) paintMask(ctx, c.info.glyphRect, [255, 255, 255], c.info.glyph);
     }

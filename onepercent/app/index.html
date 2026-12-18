@@ -83,10 +83,12 @@
   .preview canvas#out { display:block; max-width:100%; max-height:46svh; width:auto; height:auto; margin:0 auto; }
   .preview canvas#out[hidden] { display:none; }
   .ba { position:relative; background:#000; }
-  .ba + .ba, .ba + #out { border-top:1px solid var(--line); }
+  .ba[hidden] { display:none; }
   .ba canvas { display:block; width:100%; height:auto; }
-  .ba > span { position:absolute; left:50%; bottom:4px; transform:translateX(-50%); font-size:11px; font-weight:600; color:#fff; background:rgba(0,0,0,.6); padding:0 8px; border-radius:6px; }
-  .ba.after > span { background:var(--red); }
+  .preview canvas { touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+  .cmp { position:absolute; left:50%; bottom:4px; transform:translateX(-50%); white-space:nowrap; font-size:11px; font-weight:600; color:#fff; background:rgba(0,0,0,.6); padding:0 8px; border-radius:6px; pointer-events:none; }
+  .cmp .o, .preview.hold .cmp .h { display:none; }
+  .preview.hold .cmp .o { display:inline; }
   .sec { display:flex; align-items:center; gap:8px; margin:40px 4px 0; padding-top:24px; border-top:1px solid var(--line); font-size:15px; font-weight:600; }
   .badge { font-size:11px; font-weight:700; letter-spacing:.02em; color:#000; background:var(--yellow); padding:1px 7px; border-radius:6px; }
   .sec small { font-weight:400; font-size:13px; color:var(--fg3); }
@@ -168,11 +170,11 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   </div>
 
   <div id="editor" hidden>
-    <!-- 상태바 쪽만 잘라 전/후를 위아래로. 알림창은 화면 가운데라 켰을 때만 전체 그림을 아래에 보여 줌 -->
+    <!-- 상태바 줄만 보여 주고 꾹 누르면 원본. 알림창은 화면 가운데라 켰을 때만 전체 그림으로 -->
     <div class="preview">
-      <div class="ba"><canvas id="before"></canvas><span lang="ko">전</span><span lang="en">Before</span></div>
-      <div class="ba after"><canvas id="after"></canvas><span lang="ko">후</span><span lang="en">After</span></div>
+      <div class="ba"><canvas id="after"></canvas></div>
       <canvas id="out" hidden></canvas>
+      <span class="cmp"><span class="h"><span lang="ko">꾹 누르면 원본</span><span lang="en">Hold to see original</span></span><span class="o"><span lang="ko">원본</span><span lang="en">Original</span></span></span>
     </div>
     <p class="msg" id="msg" hidden><span lang="ko">배터리를 자동으로 못 찾아서 기본 위치에 그렸어요</span><span lang="en">Couldn't find the battery, so it's drawn at the default spot</span></p>
 
@@ -257,7 +259,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
 
   <p class="note"><span lang="ko">문의 <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span><span lang="en">Contact <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span></p>
 </div>
-<script src="battery.js?v=3"></script>
+<script src="battery.js?v=4"></script>
 <script>
 (function () {
   const $ = s => document.querySelector(s);
@@ -296,7 +298,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     requestAnimationFrame(step);
   })();
 
-  // 상태바 줄만 잘라 전(원본)·후를 그린다
+  // 상태바 줄만 잘라 그린다
   function drawStrip(c, from) {
     const sh = Math.min(from.height, Math.round(box.centerY * 2 + box.height));
     c.width = from.width; c.height = sh;
@@ -308,8 +310,8 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     opt.alert = alertOn && alertOpt;
     opt.clock = clockOpt.info && (clockOpt.enabled || clockOpt.arrow || clockOpt.pill !== 'none') ? clockOpt : null;
     OnePercent.render(canvas, src, img, box, opt);
-    drawStrip($('#before'), orig.src); drawStrip($('#after'), canvas);
-    canvas.hidden = !alertOn;
+    drawStrip($('#after'), canvas);
+    canvas.hidden = !alertOn; $('.ba').hidden = alertOn;
     document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', $('#custom').value === '' && +b.dataset.level === opt.level));
     document.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === opt.colorMode));
     $('#pct').setAttribute('aria-pressed', opt.showPercent);
@@ -401,6 +403,17 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   $('#pct').onclick = () => { opt.showPercent = !opt.showPercent; draw(); };
   $('#low').onclick = () => { opt.lowPower = !opt.lowPower; draw(); };
   $('#alert').onclick = () => { alertOn = !alertOn; draw(); };
+  // 꾹 누르는 동안 원본(표시를 지우기 전)을 보여 준다
+  const hold = on => {
+    if (!orig) return;
+    $('.preview').classList.toggle('hold', on);
+    if (!on) return draw();
+    drawStrip($('#after'), orig.src); canvas.getContext('2d').drawImage(orig.src, 0, 0);
+  };
+  const pv = $('.preview');
+  pv.addEventListener('pointerdown', e => { e.preventDefault(); hold(true); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => pv.addEventListener(t, () => pv.classList.contains('hold') && hold(false)));
+  pv.addEventListener('contextmenu', e => e.preventDefault());
   document.querySelectorAll('[data-alert-style]').forEach(b => b.onclick = () => { alertOpt.style = b.dataset.alertStyle; draw(); });
   document.querySelectorAll('[data-alert-dark]').forEach(b => b.onclick = () => { alertOpt.dark = b.dataset.alertDark === 'true'; draw(); });
 
