@@ -381,32 +381,48 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   document.querySelectorAll('[data-alert-style]').forEach(b => b.onclick = () => { alertOpt.style = b.dataset.alertStyle; draw(); });
   document.querySelectorAll('[data-alert-dark]').forEach(b => b.onclick = () => { alertOpt.dark = b.dataset.alertDark === 'true'; draw(); });
 
-  // 촬영 시각(EXIF)을 사진 안에 넣는다: 갤러리는 파일 시각보다 이 값으로 정렬함. png는 eXIf 조각, jpg는 APP1
+  // 촬영 시각을 사진 안에 넣는다: 갤러리는 파일 시각보다 이 값으로 정렬함. 진짜 아이폰 스크린샷처럼 EXIF(시간대 포함)와 XMP를 둘 다 넣음
+  const p2 = n => String(n).padStart(2, '0');
+  const tzOf = d => { const o = -d.getTimezoneOffset(); return (o < 0 ? '-' : '+') + p2(Math.floor(Math.abs(o) / 60)) + ':' + p2(Math.abs(o) % 60); };
   function exifBytes(d) {
-    const p = n => String(n).padStart(2, '0');
-    const t = `${d.getFullYear()}:${p(d.getMonth() + 1)}:${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}\0`;
-    const b = new Uint8Array(128), v = new DataView(b.buffer);
+    const t = `${d.getFullYear()}:${p2(d.getMonth() + 1)}:${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}\0`;
+    const tz = tzOf(d) + '\0';
+    const b = new Uint8Array(156), v = new DataView(b.buffer);
     b.set([0x4D, 0x4D, 0, 42]); v.setUint32(4, 8);
     const ent = (o, tag, type, n, val) => { v.setUint16(o, tag); v.setUint16(o + 2, type); v.setUint32(o + 4, n); v.setUint32(o + 8, val); };
     v.setUint16(8, 2); ent(10, 0x0132, 2, 20, 38); ent(22, 0x8769, 4, 1, 58);   // IFD0: 수정 시각, Exif 하위 목록 위치
-    v.setUint16(58, 2); ent(60, 0x9003, 2, 20, 88); ent(72, 0x9004, 2, 20, 108); // 촬영·디지털화 시각
-    for (const o of [38, 88, 108]) for (let i = 0; i < 20; i++) b[o + i] = t.charCodeAt(i);
-    return b.subarray(0, 128);
+    v.setUint16(58, 4); ent(60, 0x9003, 2, 20, 114); ent(72, 0x9004, 2, 20, 134); // 촬영·디지털화 시각
+    ent(84, 0x9010, 2, 7, 0); ent(96, 0x9011, 2, 7, 0);                          // 시간대 (7바이트라 자리 따로)
+    v.setUint32(92, 154 - 7); v.setUint32(104, 154 - 7);
+    for (const o of [38, 114, 134]) for (let i = 0; i < 20; i++) b[o + i] = t.charCodeAt(i);
+    for (let i = 0; i < 7; i++) b[147 + i] = tz.charCodeAt(i);
+    return b.subarray(0, 154);
+  }
+  function xmpBytes(d) {
+    const t = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}`;
+    return new TextEncoder().encode('XML:com.adobe.xmp\0\0\0\0\0' +
+      '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+      '<rdf:Description rdf:about="" xmlns:exif="http://ns.adobe.com/exif/1.0/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmlns:xmp="http://ns.adobe.com/xap/1.0/">' +
+      `<exif:OffsetTimeOriginal>${tzOf(d)}</exif:OffsetTimeOriginal><photoshop:DateCreated>${t}</photoshop:DateCreated><xmp:CreateDate>${t}</xmp:CreateDate><xmp:ModifyDate>${t}</xmp:ModifyDate>` +
+      '</rdf:Description></rdf:RDF></x:xmpmeta>');
   }
   const crcTable = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
   const crc32 = u => { let c = ~0; for (const x of u) c = crcTable[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
+  const pngChunk = (type, data) => {
+    const c = new Uint8Array(12 + data.length), m = new DataView(c.buffer);
+    m.setUint32(0, data.length); for (let i = 0; i < 4; i++) c[4 + i] = type.charCodeAt(i); c.set(data, 8);
+    m.setUint32(8 + data.length, crc32(c.subarray(4, 8 + data.length))); return c;
+  };
   async function withExif(blob, d) {
     const u = new Uint8Array(await blob.arrayBuffer()), ex = exifBytes(d);
-    let head, at, mid;
-    if (u[0] === 0x89) { // PNG: IHDR(33바이트) 바로 뒤에 eXIf 조각
-      mid = new Uint8Array(12 + ex.length); const m = new DataView(mid.buffer);
-      m.setUint32(0, ex.length); mid.set([0x65, 0x58, 0x49, 0x66], 4); mid.set(ex, 8);
-      m.setUint32(8 + ex.length, crc32(mid.subarray(4, 8 + ex.length))); at = 33;
+    let at, mid;
+    if (u[0] === 0x89) { // PNG: IHDR(33바이트) 바로 뒤에 eXIf, iTXt(XMP) 조각
+      mid = [pngChunk('eXIf', ex), pngChunk('iTXt', xmpBytes(d))]; at = 33;
     } else if (u[0] === 0xFF) { // JPEG: SOI 바로 뒤에 APP1
-      mid = new Uint8Array(10 + ex.length); mid.set([0xFF, 0xE1, 0, 0, 0x45, 0x78, 0x69, 0x66, 0, 0]);
-      new DataView(mid.buffer).setUint16(2, 8 + ex.length); mid.set(ex, 10); at = 2;
+      const a = new Uint8Array(10 + ex.length); a.set([0xFF, 0xE1, 0, 0, 0x45, 0x78, 0x69, 0x66, 0, 0]);
+      new DataView(a.buffer).setUint16(2, 8 + ex.length); a.set(ex, 10); mid = [a]; at = 2;
     } else return blob;
-    return new Blob([u.subarray(0, at), mid, u.subarray(at)], { type: blob.type });
+    return new Blob([u.subarray(0, at), ...mid, u.subarray(at)], { type: blob.type });
   }
 
   // 아이폰은 공유 시트의 "이미지 저장"으로 사진 앱에 바로 넣고, 안 되면 파일로 내려받는다
