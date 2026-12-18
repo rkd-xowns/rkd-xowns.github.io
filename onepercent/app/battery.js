@@ -724,8 +724,6 @@
     ios: { call: '#33c759', recording: '#ff3b30', navigation: '#007aff' },
     android: { call: '#57b966', recording: '#b3000a', navigation: '#1a73e8' },
   };
-  // 다이내믹 아일랜드 아이폰 스크린샷 가로 픽셀(14 Pro~17, Air). shortcut: 줄인 사진은 못 알아봄, 필요하면 비율로 바꿈
-  const ISLAND_WIDTHS = [1179, 1290, 1206, 1320, 1260];
   const CHIP_TEXT ={ call: '', recording: '0:15', navigation: '300m' };
 
   function clockText(c, opt) {
@@ -777,21 +775,6 @@
           ctx.fillText(txt, ix + icon + h * 0.22, midY + tc / 2);
         }
       }
-    } else if ((c.pill === 'recording' || c.pill === 'navigation') && ISLAND_WIDTHS.includes(img.width)) {
-      // 다이내믹 아일랜드 폰: 녹화·내비는 시계 대신 아일랜드에 뜸. 녹화 = 빨간 테두리 + 점 (IMG_3529 실측, 글자 높이 기준)
-      // 통화는 아일랜드 폰도 초록 시계 알약 (IMG_3528 실측)이라 아래 알약으로 그림
-      const h = cap * 3, w = cap * 13.15, x = img.width / 2 - cap * 0.26 - w / 2, lw = cap * 0.11, rec = c.pill === 'recording';
-      ctx.beginPath(); ctx.roundRect(x + lw / 2, midY - h / 2 + lw / 2, w - lw, h - lw, (h - lw) / 2);
-      ctx.fillStyle = '#000'; ctx.fill();
-      if (rec) {
-        ctx.strokeStyle = '#4f0d0d'; ctx.lineWidth = lw; ctx.stroke();
-        ctx.fillStyle = '#d04131'; ctx.beginPath(); ctx.arc(x + h / 2, midY, cap * 0.43, 0, Math.PI * 2); ctx.fill();
-      } else { // shortcut: 내비 모양은 실측 없이 추정(왼쪽 화살표 + 오른쪽 거리), 진짜 스크린샷 받으면 맞춤
-        const icon = cap * 1.3;
-        drawIcon(ctx, 'navigation', x + h / 2 - icon / 2, midY - icon / 2, icon, PILLS.ios.navigation);
-        ctx.font = fontAt(size); ctx.fillStyle = '#fff'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-        ctx.fillText(CHIP_TEXT.navigation, x + w - h * 0.45, midY + cap / 2);
-      }
     } else if (pillColor) { // 아이폰: 시계를 알약으로 감쌈
       capsule(t.x - cap * 0.6, right - t.x + cap * 1.2, cap * 1.75);
       color = '#fff';
@@ -835,7 +818,7 @@
   function detectIndicator(img, box, opt) {
     const W = img.width, android = opt.platform === 'android';
     if (!android && opt.layout === 'homeButton') return null;
-    if (!android && ISLAND_WIDTHS.includes(W)) { const r = detectIsland(img, box); if (r) return r; }
+    if (!android) { const r = detectIsland(img, box); if (r) return r; }
     const B = bandOf(img, box.centerY, Math.max(iconHeight(box) * 1.6, W * 0.045), 0, Math.floor(W * (android ? 0.6 : 0.5)) - 1);
     if (B.rh < 4) return null;
     const mask = new Uint8Array(B.rw * B.rh);
