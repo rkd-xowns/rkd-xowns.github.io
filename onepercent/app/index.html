@@ -75,10 +75,9 @@
   #editor { animation:rise .3s var(--ease); }
   @keyframes rise { from { opacity:0; transform:translateY(8px); } }
   .preview { position:relative; margin:16px 0 0; border-radius:20px; overflow:hidden; background:var(--s1); border:1px solid var(--line); }
-  .preview canvas#out { display:block; max-width:100%; max-height:56svh; width:auto; height:auto; margin:0 auto; }
-  .zoom { position:absolute; left:12px; right:12px; bottom:12px; border-radius:12px; overflow:hidden;
-          border:1px solid rgba(245,245,247,.16); box-shadow:0 8px 24px rgba(0,0,0,.5); background:#000; }
-  .zoom canvas { display:block; width:100%; height:auto; }
+  .preview canvas#out { display:block; max-width:100%; max-height:46svh; width:auto; height:auto; margin:0 auto; }
+  .zoom { position:relative; margin-top:8px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#000; }
+  .zoom canvas { display:block; width:100%; height:96px; object-fit:contain; }
   .zoom span { position:absolute; left:8px; top:6px; font-size:11px; color:rgba(255,255,255,.75); background:rgba(0,0,0,.5); padding:0 6px; border-radius:4px; }
   .msg { display:flex; gap:8px; align-items:flex-start; font-size:14px; color:var(--fg2); margin:12px 4px 0; }
   .msg::before { content:""; flex:none; width:8px; height:8px; margin-top:7px; border-radius:4px; background:var(--yellow); }
@@ -111,11 +110,11 @@
   #clockGroup .msg { margin:0 4px 12px; }
   .sw input { color-scheme:dark; height:36px; padding:0 12px; border:0; border-radius:10px; background:var(--s3); }
 
-  .cmp { position:absolute; left:8px; top:8px; padding:4px 10px; border-radius:12px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; pointer-events:none; }
+  .cmp { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); white-space:nowrap; padding:4px 10px; border-radius:12px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; pointer-events:none; }
   .cmp.on { background:var(--red); }
   #out { -webkit-touch-callout:none; user-select:none; }
   .save { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:56px; margin-top:32px; border:0; border-radius:16px;
-          background:var(--red); color:#fff; font-weight:600; font-size:17px; cursor:pointer; transition:transform .1s var(--ease), filter .15s var(--ease); }
+          background:var(--red); color:#fff; font-weight:600; font-size:17px; cursor:pointer; position:sticky; bottom:calc(12px + env(safe-area-inset-bottom)); box-shadow:0 0 0 16px var(--bg), 0 -20px 24px 4px var(--bg); transition:transform .1s var(--ease), filter .15s var(--ease); }
   .save:hover { filter:brightness(1.08); }
   .save:active { transform:scale(.98); }
   .save svg { width:20px; height:20px; }
@@ -159,8 +158,8 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     <div class="preview">
       <canvas id="out"></canvas>
       <span class="cmp" id="cmpHint"><span lang="ko">누르고 있으면 원본</span><span lang="en">Hold to see original</span></span>
-      <div class="zoom"><canvas id="zoom"></canvas><span lang="ko">확대</span><span lang="en">Zoom</span></div>
     </div>
+    <div class="zoom"><canvas id="zoom"></canvas><span lang="ko">확대</span><span lang="en">Zoom</span></div>
     <p class="msg" id="msg" hidden><span lang="ko">배터리를 자동으로 못 찾아서 기본 위치에 그렸어요</span><span lang="en">Couldn't find the battery, so it's drawn at the default spot</span></p>
 
     <div class="group">
@@ -220,6 +219,13 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
         <button data-color="auto"><span lang="ko">자동</span><span lang="en">Auto</span></button>
         <button data-color="white"><span lang="ko">흰색</span><span lang="en">White</span></button>
         <button data-color="black"><span lang="ko">검정</span><span lang="en">Black</span></button>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label"><span lang="ko">사진 정보 (갤러리에 보이는 날짜)</span><span lang="en">Photo info (date shown in your gallery)</span></span>
+      <div class="list">
+        <label class="sw"><span><span lang="ko">날짜</span><span lang="en">Date</span></span><input type="date" id="date" required></label>
       </div>
     </div>
 
@@ -307,6 +313,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     document.querySelectorAll('[data-alert-dark]').forEach(b => b.setAttribute('aria-pressed', b.dataset.alertDark === String(alertOpt.dark)));
   }
 
+  const p2 = n => String(n).padStart(2, '0');
   const pixels = c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height);
 
   // 통화·녹화 표시 지우기: 작업용 원본을 지운 그림으로 바꿔 끼운다
@@ -347,6 +354,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
       clockOpt.hour = d.getHours(); clockOpt.minute = d.getMinutes();
       $('#time').value = d.toTimeString().slice(0, 5);
     }
+    { const d = new Date(f.lastModified); $('#date').value = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; }
     // 저장 이름·형식은 고른 사진 그대로 (jpg는 jpg, 그 밖엔 png)
     mime = f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
     name = mime === f.type ? f.name : f.name.replace(/\.[^.]+$/, '') + '.png';
@@ -382,7 +390,6 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   document.querySelectorAll('[data-alert-dark]').forEach(b => b.onclick = () => { alertOpt.dark = b.dataset.alertDark === 'true'; draw(); });
 
   // 촬영 시각을 사진 안에 넣는다: 갤러리는 파일 시각보다 이 값으로 정렬함. 진짜 아이폰 스크린샷처럼 EXIF(시간대 포함)와 XMP를 둘 다 넣음
-  const p2 = n => String(n).padStart(2, '0');
   const tzOf = d => { const o = -d.getTimezoneOffset(); return (o < 0 ? '-' : '+') + p2(Math.floor(Math.abs(o) / 60)) + ':' + p2(Math.abs(o) % 60); };
   function exifBytes(d) {
     const t = `${d.getFullYear()}:${p2(d.getMonth() + 1)}:${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}\0`;
@@ -430,6 +437,8 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     // 시계를 바꿨으면 파일 시각도 그 시각으로 (공유 시트로 넘길 때만 전달됨, 내려받기는 브라우저가 현재 시각으로 정함)
     const d = new Date(mtime);
     if (clockOpt.enabled && clockOpt.info) d.setHours(clockOpt.hour, clockOpt.minute, 0, 0);
+    const [y, m, day] = $('#date').value.split('-').map(Number);
+    if (y) d.setFullYear(y, m - 1, day);
     const blob = await withExif(raw, d);
     const file = new File([blob], name, { type: mime, lastModified: d.getTime() });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
