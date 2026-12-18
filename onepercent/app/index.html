@@ -201,14 +201,14 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
       </div>
     </div>
 
-    <div class="group">
+    <div class="sec"><span class="badge">PRO</span><span lang="ko">Pro 기능</span><span lang="en">Pro features</span><small><span lang="ko">광고 보면 이 사진에 쓸 수 있어요</span><span lang="en">Watch an ad to use on this photo</span></small></div>
+
+    <div class="group" style="margin-top:16px">
       <span class="label"><span lang="ko">사진 정보 (갤러리에 보이는 날짜)</span><span lang="en">Photo info (date shown in your gallery)</span></span>
       <div class="list">
         <label class="sw"><span><span lang="ko">날짜</span><span lang="en">Date</span></span><input type="date" id="date" required></label>
       </div>
     </div>
-
-    <div class="sec"><span class="badge">PRO</span><span lang="ko">Pro 기능</span><span lang="en">Pro features</span></div>
 
     <div class="group list">
       <button class="sw" id="alert" aria-pressed="false"><span><span lang="ko">배터리 부족 알림창</span><span lang="en">Low Battery Alert</span></span><span class="k"></span></button>
@@ -253,12 +253,19 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
 
     <button class="save" id="save">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
-      <span lang="ko">저장하기</span><span lang="en">Save</span>
+      <span id="saveT"><span lang="ko">저장하기</span><span lang="en">Save</span></span>
+      <span id="adT" hidden><span lang="ko">광고 보고 Pro로 저장</span><span lang="en">Watch ad to save with Pro</span></span>
     </button>
   </div>
 
   <p class="note"><span lang="ko">문의 <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span><span lang="en">Contact <a href="mailto:support@nadogaebal.com">support@nadogaebal.com</a></span></p>
 </div>
+<script async data-ad-client="ca-pub-4844289436013352" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" crossorigin="anonymous" onerror="window.adsFailed=true"></script>
+<script>
+  window.adsbygoogle = window.adsbygoogle || [];
+  window.adBreak = window.adConfig = function (o) { adsbygoogle.push(o); };
+  adConfig({ preloadAdBreaks: 'on', sound: 'off' });
+</script>
 <script src="battery.js?v=6"></script>
 <script>
 (function () {
@@ -281,7 +288,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   let alertOn = false;
   const clockOpt = { info: null, enabled: false, hour: 3, minute: 12, use24h: false, pill: 'none', arrow: false, lang: alertOpt.lang };
   let indicator = null, removing = false, orig = null; // orig: 표시를 지우기 전 원본 { src, img, clock }
-  let src = null, img = null, box = null, name = 'IMG.png', mime = 'image/png', mtime = Date.now();
+  let src = null, img = null, box = null, name = 'IMG.png', mime = 'image/png', mtime = Date.now(), date0 = '', proOk = false;
 
   // 첫 화면: 배터리가 100에서 1로 줄어드는 모습을 한 번 보여 준다
   (function drain() {
@@ -330,9 +337,12 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     document.querySelectorAll('.clock-opt').forEach(e => { e.hidden = !clockOpt.info || !clockOpt.enabled; });
     document.querySelectorAll('[data-pill]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pill === clockOpt.pill));
     document.querySelectorAll('[data-alert-style]').forEach(b => b.setAttribute('aria-pressed', b.dataset.alertStyle === alertOpt.style));
+    const lock = usesPro() && !proOk;
+    $('#saveT').hidden = lock; $('#adT').hidden = !lock;
     document.querySelectorAll('[data-alert-dark]').forEach(b => b.setAttribute('aria-pressed', b.dataset.alertDark === String(alertOpt.dark)));
   }
 
+  const usesPro = () => alertOn || !!opt.clock || removing || $('#date').value !== date0;
   const p2 = n => String(n).padStart(2, '0');
   const pixels = c => c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, c.width, c.height);
 
@@ -373,7 +383,8 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
       clockOpt.hour = d.getHours(); clockOpt.minute = d.getMinutes();
       $('#time').value = d.toTimeString().slice(0, 5);
     }
-    { const d = new Date(f.lastModified); $('#date').value = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; }
+    { const d = new Date(f.lastModified); date0 = $('#date').value = `${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}`; }
+    proOk = false;
     // 저장 이름·형식은 고른 사진 그대로 (jpg는 jpg, 그 밖엔 png)
     mime = f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
     name = mime === f.type ? f.name : f.name.replace(/\.[^.]+$/, '') + '.png';
@@ -403,6 +414,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   $('#pct').onclick = () => { opt.showPercent = !opt.showPercent; draw(); };
   $('#low').onclick = () => { opt.lowPower = !opt.lowPower; draw(); };
   $('#alert').onclick = () => { alertOn = !alertOn; draw(); };
+  $('#date').addEventListener('input', draw);
   // 꾹 누르는 동안 원본(표시를 지우기 전)을 보여 준다
   const hold = on => {
     if (!orig) return;
@@ -461,7 +473,19 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   }
 
   // 아이폰은 공유 시트의 "이미지 저장"으로 사진 앱에 바로 넣고, 안 되면 파일로 내려받는다
-  $('#save').onclick = () => canvas.toBlob(async raw => {
+  // Pro 기능을 썼으면 보상형 광고 먼저. 광고를 못 불러오면(승인 전·차단) 그냥 열어 준다(앱과 같음). 끝나면 한 번 더 눌러 저장(공유 시트는 누른 직후에만 열림)
+  $('#save').onclick = () => {
+    if (!usesPro() || proOk) return save();
+    if (window.adsFailed) { proOk = true; return draw(); }
+    // 승인 전·광고 없음이면 구글이 아무 콜백도 안 부를 때가 있어 4초 기다리고 연다
+    let shown = false;
+    setTimeout(() => { if (!shown) { proOk = true; draw(); } }, 4000);
+    adBreak({ type: 'reward', name: 'pro',
+      beforeReward: show => { shown = true; show(); },
+      adViewed: () => { proOk = true; },
+      adBreakDone: i => { if (i.breakStatus !== 'dismissed') proOk = true; draw(); } });
+  };
+  const save = () => canvas.toBlob(async raw => {
     // 시계를 바꿨으면 파일 시각도 그 시각으로 (공유 시트로 넘길 때만 전달됨, 내려받기는 브라우저가 현재 시각으로 정함)
     const d = new Date(mtime);
     if (clockOpt.enabled && clockOpt.info) d.setHours(clockOpt.hour, clockOpt.minute, 0, 0);
@@ -470,12 +494,15 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     const blob = await withExif(raw, d);
     const file = new File([blob], name, { type: mime, lastModified: d.getTime() });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file] }); return afterSave(); } catch (e) { if (e.name === 'AbortError') return; }
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    afterSave();
   }, mime, 0.95);
+  // 저장한 뒤 전면 광고 (보상형을 본 사진은 건너뜀, 횟수는 구글이 조절)
+  const afterSave = () => { if (!proOk) adBreak({ type: 'next', name: 'saved' }); };
 
 })();
 </script>
