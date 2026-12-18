@@ -22,7 +22,7 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--fg);
          font:16px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-         -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums; }
+         -webkit-font-smoothing:antialiased; font-variant-numeric:tabular-nums; word-break:keep-all; }
   button, input { font:inherit; color:inherit; }
   .wrap { max-width:480px; margin:0 auto; padding:16px 20px calc(40px + env(safe-area-inset-bottom));
           min-height:100svh; display:flex; flex-direction:column; }
@@ -39,13 +39,15 @@
   .bat b { width:1.5px; height:4px; border-radius:0 1px 1px 0; background:rgba(245,245,247,.45); }
 
   /* 첫 화면: 크게 그린 상태바 */
-  .main { flex:1; display:flex; flex-direction:column; justify-content:center; padding:24px 0; }
+  .main { flex:1; display:flex; flex-direction:column; justify-content:center; padding:24px 0 8vh; }
   body.editing .main { flex:none; padding:0; }
-  .bar { position:relative; overflow:hidden; border-radius:24px; background:#000; border:1px solid var(--line);
-         height:128px; display:flex; align-items:center; justify-content:space-between; padding:0 24px; }
-  .bar .time { font-size:34px; font-weight:600; letter-spacing:-.02em; }
-  .bar .island { position:absolute; left:50%; top:50%; width:80px; height:26px; border-radius:13px; background:#1a1a1c; transform:translate(-50%,-50%); }
-  .bar .icons { display:flex; align-items:center; gap:8px; }
+  .bar { position:relative; overflow:hidden; border-radius:48px 48px 0 0; border:7px solid #1c1c1e; border-bottom:0;
+         background:radial-gradient(120% 140% at 15% 0%, #3a2a24 0%, transparent 60%), radial-gradient(90% 120% at 100% 30%, #1d2a3a 0%, transparent 65%), #0e0e10;
+         height:150px; display:flex; align-items:flex-start; justify-content:space-between; padding:30px 22px 0;
+         -webkit-mask-image:linear-gradient(#000 45%, transparent); mask-image:linear-gradient(#000 45%, transparent); }
+  .bar .time { font-size:34px; line-height:34px; font-weight:600; letter-spacing:-.02em; }
+  .bar .island { position:absolute; left:50%; top:31px; width:96px; height:32px; border-radius:16px; background:#000; transform:translateX(-50%); }
+  .bar .icons { display:flex; align-items:center; gap:8px; height:34px; }
   .sig { display:flex; align-items:flex-end; gap:2px; height:16px; }
   .sig span { width:4px; border-radius:1px; background:var(--fg); }
   .big { display:flex; align-items:center; gap:3px; }
@@ -56,7 +58,7 @@
   .big.low .fill { background:var(--red); }
   .big.low .num { color:var(--fg); }
 
-  h1 { font-size:32px; line-height:1.2; font-weight:600; letter-spacing:-.02em; margin:40px 0 12px; }
+  h1 { font-size:34px; line-height:1.2; font-weight:700; letter-spacing:-.03em; margin:8px 0 12px; }
   h1 em { font-style:normal; color:var(--red); }
   .sub { color:var(--fg2); margin:0 0 32px; font-size:16px; }
 
@@ -65,7 +67,10 @@
           transition:transform .1s var(--ease), background-color .15s var(--ease); }
   .pick:active { transform:scale(.98); }
   .pick svg { width:20px; height:20px; }
-  body.editing .hero, body.editing .sub, body.editing h1 { display:none; }
+  .facts { display:flex; flex-wrap:wrap; gap:6px 16px; margin:16px 0 0; padding:0; list-style:none; font-size:13px; color:var(--fg3); }
+  .facts li { display:flex; align-items:center; gap:6px; }
+  .facts li::before { content:""; width:5px; height:5px; border-radius:50%; background:var(--green); }
+  body.editing .hero, body.editing .sub, body.editing h1, body.editing .facts { display:none; }
   body.editing .pick { height:44px; background:var(--s1); color:var(--fg2); font-size:15px; font-weight:500; border:1px solid var(--line); margin-top:16px; }
   body.editing .pick:hover { color:var(--fg); }
   body.editing .pick svg { width:18px; height:18px; }
@@ -76,9 +81,15 @@
   @keyframes rise { from { opacity:0; transform:translateY(8px); } }
   .preview { position:relative; margin:16px 0 0; border-radius:20px; overflow:hidden; background:var(--s1); border:1px solid var(--line); }
   .preview canvas#out { display:block; max-width:100%; max-height:46svh; width:auto; height:auto; margin:0 auto; }
-  .zoom { position:relative; margin-top:8px; border-radius:14px; overflow:hidden; border:1px solid var(--line); background:#000; }
-  .zoom canvas { display:block; width:100%; height:96px; object-fit:contain; }
-  .zoom span { position:absolute; left:8px; top:6px; font-size:11px; color:rgba(255,255,255,.75); background:rgba(0,0,0,.5); padding:0 6px; border-radius:4px; }
+  .preview canvas#out[hidden] { display:none; }
+  .ba { position:relative; background:#000; }
+  .ba + .ba, .ba + #out { border-top:1px solid var(--line); }
+  .ba canvas { display:block; width:100%; height:auto; }
+  .ba > span { position:absolute; left:50%; bottom:4px; transform:translateX(-50%); font-size:11px; font-weight:600; color:#fff; background:rgba(0,0,0,.6); padding:0 8px; border-radius:6px; }
+  .ba.after > span { background:var(--red); }
+  .sec { display:flex; align-items:center; gap:8px; margin:40px 4px 0; padding-top:24px; border-top:1px solid var(--line); font-size:15px; font-weight:600; }
+  .badge { font-size:11px; font-weight:700; letter-spacing:.02em; color:#000; background:var(--yellow); padding:1px 7px; border-radius:6px; }
+  .sec small { font-weight:400; font-size:13px; color:var(--fg3); }
   .msg { display:flex; gap:8px; align-items:flex-start; font-size:14px; color:var(--fg2); margin:12px 4px 0; }
   .msg::before { content:""; flex:none; width:8px; height:8px; margin-top:7px; border-radius:4px; background:var(--yellow); }
   .msg[hidden] { display:none; }
@@ -110,9 +121,6 @@
   #clockGroup .msg { margin:0 4px 12px; }
   .sw input { color-scheme:dark; height:36px; padding:0 12px; border:0; border-radius:10px; background:var(--s3); }
 
-  .cmp { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); white-space:nowrap; padding:4px 10px; border-radius:12px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; pointer-events:none; }
-  .cmp.on { background:var(--red); }
-  #out { -webkit-touch-callout:none; user-select:none; }
   .save { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:56px; margin-top:32px; border:0; border-radius:16px;
           background:var(--red); color:#fff; font-weight:600; font-size:17px; cursor:pointer; position:sticky; bottom:calc(12px + env(safe-area-inset-bottom)); box-shadow:0 0 0 16px var(--bg), 0 -20px 24px 4px var(--bg); transition:transform .1s var(--ease), filter .15s var(--ease); }
   .save:hover { filter:brightness(1.08); }
@@ -152,14 +160,20 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
     <span class="pick-t"><span lang="ko">스크린샷 고르기</span><span lang="en">Choose a screenshot</span></span>
   </label>
+  <ul class="facts">
+    <li><span lang="ko">기종·배터리 위치 자동 인식</span><span lang="en">Detects your phone model</span></li>
+    <li><span lang="ko">원본 날짜·파일 이름 그대로</span><span lang="en">Keeps date and file name</span></li>
+    <li><span lang="ko">무료, 가입 없음</span><span lang="en">Free, no sign-up</span></li>
+  </ul>
   </div>
 
   <div id="editor" hidden>
+    <!-- 상태바 쪽만 잘라 전/후를 위아래로. 알림창은 화면 가운데라 켰을 때만 전체 그림을 아래에 보여 줌 -->
     <div class="preview">
-      <canvas id="out"></canvas>
-      <span class="cmp" id="cmpHint"><span lang="ko">누르고 있으면 원본</span><span lang="en">Hold to see original</span></span>
+      <div class="ba"><canvas id="before"></canvas><span lang="ko">전</span><span lang="en">Before</span></div>
+      <div class="ba after"><canvas id="after"></canvas><span lang="ko">후</span><span lang="en">After</span></div>
+      <canvas id="out" hidden></canvas>
     </div>
-    <div class="zoom"><canvas id="zoom"></canvas><span lang="ko">확대</span><span lang="en">Zoom</span></div>
     <p class="msg" id="msg" hidden><span lang="ko">배터리를 자동으로 못 찾아서 기본 위치에 그렸어요</span><span lang="en">Couldn't find the battery, so it's drawn at the default spot</span></p>
 
     <div class="group">
@@ -174,6 +188,27 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     <div class="group list">
       <button class="sw" id="pct" aria-pressed="true"><span><span lang="ko">퍼센트 표시</span><span lang="en">Percentage</span></span><span class="k"></span></button>
       <button class="sw" id="low" aria-pressed="false"><span><span class="ios-only"><span lang="ko">저전력 모드</span><span lang="en">Low Power</span></span><span class="android-only"><span lang="ko">절전 모드</span><span lang="en">Power saving</span></span></span><span class="k"></span></button>
+    </div>
+
+    <div class="group">
+      <span class="label"><span lang="ko">아이콘 색</span><span lang="en">Icon color</span></span>
+      <div class="seg" id="colors">
+        <button data-color="auto"><span lang="ko">자동</span><span lang="en">Auto</span></button>
+        <button data-color="white"><span lang="ko">흰색</span><span lang="en">White</span></button>
+        <button data-color="black"><span lang="ko">검정</span><span lang="en">Black</span></button>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label"><span lang="ko">사진 정보 (갤러리에 보이는 날짜)</span><span lang="en">Photo info (date shown in your gallery)</span></span>
+      <div class="list">
+        <label class="sw"><span><span lang="ko">날짜</span><span lang="en">Date</span></span><input type="date" id="date" required></label>
+      </div>
+    </div>
+
+    <div class="sec"><span class="badge">PRO</span><span lang="ko">Pro 기능</span><span lang="en">Pro features</span></div>
+
+    <div class="group list">
       <button class="sw" id="alert" aria-pressed="false"><span><span lang="ko">배터리 부족 알림창</span><span lang="en">Low Battery Alert</span></span><span class="k"></span></button>
     </div>
 
@@ -213,21 +248,6 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
       </div>
     </div>
 
-    <div class="group">
-      <span class="label"><span lang="ko">아이콘 색</span><span lang="en">Icon color</span></span>
-      <div class="seg" id="colors">
-        <button data-color="auto"><span lang="ko">자동</span><span lang="en">Auto</span></button>
-        <button data-color="white"><span lang="ko">흰색</span><span lang="en">White</span></button>
-        <button data-color="black"><span lang="ko">검정</span><span lang="en">Black</span></button>
-      </div>
-    </div>
-
-    <div class="group">
-      <span class="label"><span lang="ko">사진 정보 (갤러리에 보이는 날짜)</span><span lang="en">Photo info (date shown in your gallery)</span></span>
-      <div class="list">
-        <label class="sw"><span><span lang="ko">날짜</span><span lang="en">Date</span></span><input type="date" id="date" required></label>
-      </div>
-    </div>
 
     <button class="save" id="save">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
@@ -241,7 +261,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
 <script>
 (function () {
   const $ = s => document.querySelector(s);
-  const canvas = $('#out'), zoom = $('#zoom');
+  const canvas = $('#out');
   const opt = { level: 1, showPercent: true, lowPower: false, colorMode: 'auto', layout: 'faceID', platform: 'ios', style: 'vertical' };
   // 쓰는 기기 OS로 먼저 찾고, 못 찾으면 다른 쪽으로도 찾아 본다 (PC에서 고른 경우 등)
   const ANDROID = /Android/i.test(navigator.userAgent);
@@ -259,7 +279,6 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   let alertOn = false;
   const clockOpt = { info: null, enabled: false, hour: 3, minute: 12, use24h: false, pill: 'none', arrow: false, lang: alertOpt.lang };
   let indicator = null, removing = false, orig = null; // orig: 표시를 지우기 전 원본 { src, img, clock }
-  let focus = 'battery'; // 확대 칸에 보여 줄 곳
   let src = null, img = null, box = null, name = 'IMG.png', mime = 'image/png', mtime = Date.now();
 
   // 첫 화면: 배터리가 100에서 1로 줄어드는 모습을 한 번 보여 준다
@@ -277,13 +296,11 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     requestAnimationFrame(step);
   })();
 
-  // 배터리 둘레(시계를 만지는 중이면 시계 둘레)만 잘라 크게 보여 준다
-  function drawZoom() {
-    const h = box.height, x1 = Math.min(canvas.width, box.right + h * 1.2);
-    const sw = Math.min(h * 8.5, x1), sh = h * 3.2, left = focus === 'clock' && (clockOpt.info || indicator);
-    const sx = left ? Math.min(Math.max(0, left.rect.x - h * 1.5), canvas.width - sw) : x1 - sw, sy = Math.max(0, box.centerY - sh / 2);
-    zoom.width = Math.round(sw); zoom.height = Math.round(sh);
-    zoom.getContext('2d').drawImage(canvas, sx, sy, sw, sh, 0, 0, zoom.width, zoom.height);
+  // 상태바 줄만 잘라 전(원본)·후를 그린다
+  function drawStrip(c, from) {
+    const sh = Math.min(from.height, Math.round(box.centerY * 2 + box.height));
+    c.width = from.width; c.height = sh;
+    c.getContext('2d').drawImage(from, 0, 0, from.width, sh, 0, 0, from.width, sh);
   }
 
   function draw() {
@@ -291,7 +308,8 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     opt.alert = alertOn && alertOpt;
     opt.clock = clockOpt.info && (clockOpt.enabled || clockOpt.arrow || clockOpt.pill !== 'none') ? clockOpt : null;
     OnePercent.render(canvas, src, img, box, opt);
-    drawZoom();
+    drawStrip($('#before'), orig.src); drawStrip($('#after'), canvas);
+    canvas.hidden = !alertOn;
     document.querySelectorAll('[data-level]').forEach(b => b.setAttribute('aria-pressed', $('#custom').value === '' && +b.dataset.level === opt.level));
     document.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', b.dataset.color === opt.colorMode));
     $('#pct').setAttribute('aria-pressed', opt.showPercent);
@@ -348,7 +366,6 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     indicator = OnePercent.detectIndicator(img, box, opt);
     if (indicator) $('#rmIndT').textContent = clockOpt.lang === 'ko' ? IND[indicator.kind][0] + ' 표시 지우기' : `Remove ${IND[indicator.kind][1]} indicator`;
     setRemoving(false);
-    focus = 'battery';
     if (!clockOpt.enabled) { // 시계 기본값 = 파일 시각
       const d = new Date(f.lastModified);
       clockOpt.hour = d.getHours(); clockOpt.minute = d.getMinutes();
@@ -366,8 +383,6 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     e.target.value = '';
   });
 
-  // 시계 쪽을 만지면 확대 칸을 시계로, 다른 곳을 만지면 배터리로 (각 버튼의 draw()보다 먼저 돌게 capture)
-  $('#editor').addEventListener('click', e => { if (e.target.closest('button, input')) focus = e.target.closest('#clockGroup') ? 'clock' : 'battery'; }, true);
   $('#rmInd').onclick = () => { setRemoving(!removing); draw(); };
   $('#clockOn').onclick = () => { clockOpt.enabled = !clockOpt.enabled; draw(); };
   $('#h24').onclick = () => { clockOpt.use24h = !clockOpt.use24h; draw(); };
@@ -449,12 +464,6 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
   }, mime, 0.95);
 
-  // 누르고 있는 동안 원본을 보여 줌 (전/후 비교)
-  const showOrig = on => { if (!orig) return; if (on) canvas.getContext('2d').drawImage(orig.src, 0, 0); else draw(); $('#cmpHint').classList.toggle('on', on); };
-  canvas.style.touchAction = 'manipulation';
-  ['pointerdown'].forEach(t => canvas.addEventListener(t, e => { e.preventDefault(); showOrig(true); }));
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => canvas.addEventListener(t, () => showOrig(false)));
-  canvas.addEventListener('contextmenu', e => e.preventDefault());
 })();
 </script>
 </body>
