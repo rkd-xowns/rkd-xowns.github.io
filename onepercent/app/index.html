@@ -111,6 +111,9 @@
   #clockGroup .msg { margin:0 4px 12px; }
   .sw input { color-scheme:dark; height:36px; padding:0 12px; border:0; border-radius:10px; background:var(--s3); }
 
+  .cmp { position:absolute; left:8px; top:8px; padding:4px 10px; border-radius:12px; background:rgba(0,0,0,.6); color:#fff; font-size:12px; pointer-events:none; }
+  .cmp.on { background:var(--red); }
+  #out { -webkit-touch-callout:none; user-select:none; }
   .save { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; height:56px; margin-top:32px; border:0; border-radius:16px;
           background:var(--red); color:#fff; font-weight:600; font-size:17px; cursor:pointer; transition:transform .1s var(--ease), filter .15s var(--ease); }
   .save:hover { filter:brightness(1.08); }
@@ -155,6 +158,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   <div id="editor" hidden>
     <div class="preview">
       <canvas id="out"></canvas>
+      <span class="cmp" id="cmpHint"><span lang="ko">누르고 있으면 원본</span><span lang="en">Hold to see original</span></span>
       <div class="zoom"><canvas id="zoom"></canvas><span lang="ko">확대</span><span lang="en">Zoom</span></div>
     </div>
     <p class="msg" id="msg" hidden><span lang="ko">배터리를 자동으로 못 찾아서 기본 위치에 그렸어요</span><span lang="en">Couldn't find the battery, so it's drawn at the default spot</span></p>
@@ -250,7 +254,7 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
   const clockOpt = { info: null, enabled: false, hour: 3, minute: 12, use24h: false, pill: 'none', arrow: false, lang: alertOpt.lang };
   let indicator = null, removing = false, orig = null; // orig: 표시를 지우기 전 원본 { src, img, clock }
   let focus = 'battery'; // 확대 칸에 보여 줄 곳
-  let src = null, img = null, box = null, name = 'IMG.png';
+  let src = null, img = null, box = null, name = 'IMG.png', mime = 'image/png', mtime = Date.now();
 
   // 첫 화면: 배터리가 100에서 1로 줄어드는 모습을 한 번 보여 준다
   (function drain() {
@@ -343,7 +347,10 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
       clockOpt.hour = d.getHours(); clockOpt.minute = d.getMinutes();
       $('#time').value = d.toTimeString().slice(0, 5);
     }
-    name = f.name.replace(/\.[^.]+$/, '') + '.png';
+    // 저장 이름·형식은 고른 사진 그대로 (jpg는 jpg, 그 밖엔 png)
+    mime = f.type === 'image/jpeg' ? 'image/jpeg' : 'image/png';
+    name = mime === f.type ? f.name : f.name.replace(/\.[^.]+$/, '') + '.png';
+    mtime = f.lastModified;
     document.body.classList.add('editing');
     $('.pick-t').innerHTML = '<span lang="ko">다른 스크린샷 고르기</span><span lang="en">Choose another</span>';
     $('#editor').hidden = false;
@@ -376,14 +383,24 @@ body:not(.android) .android-only, body.android .ios-only { display: none; }
 
   // 아이폰은 공유 시트의 "이미지 저장"으로 사진 앱에 바로 넣고, 안 되면 파일로 내려받는다
   $('#save').onclick = () => canvas.toBlob(async blob => {
-    const file = new File([blob], name, { type: 'image/png' });
+    // 시계를 바꿨으면 파일 시각도 그 시각으로 (공유 시트로 넘길 때만 전달됨, 내려받기는 브라우저가 현재 시각으로 정함)
+    const d = new Date(mtime);
+    if (clockOpt.enabled && clockOpt.info) d.setHours(clockOpt.hour, clockOpt.minute, 0, 0);
+    const file = new File([blob], name, { type: mime, lastModified: d.getTime() });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = name; a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  }, 'image/png');
+  }, mime, 0.95);
+
+  // 누르고 있는 동안 원본을 보여 줌 (전/후 비교)
+  const showOrig = on => { if (!orig) return; if (on) canvas.getContext('2d').drawImage(orig.src, 0, 0); else draw(); $('#cmpHint').classList.toggle('on', on); };
+  canvas.style.touchAction = 'manipulation';
+  ['pointerdown'].forEach(t => canvas.addEventListener(t, e => { e.preventDefault(); showOrig(true); }));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => canvas.addEventListener(t, () => showOrig(false)));
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
 })();
 </script>
 </body>
